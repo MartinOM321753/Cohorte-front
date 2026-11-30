@@ -38,6 +38,7 @@ const CoberturaPage    = lazy(() => import('@/features/cobertura/pages/Cobertura
 const DocumentoViewPage = lazy(() => import('@/features/documentos/pages/DocumentoViewPage'))
 const PermisosPage     = lazy(() => import('@/features/permisos/pages/PermisosPage'))
 const ReportesPage     = lazy(() => import('@/features/reportes/pages/ReportesPage'))
+const EnvioReportesPage = lazy(() => import('@/features/envio-reportes/pages/EnvioReportesPage'))
 const AnalisisPage     = lazy(() => import('@/features/analisis/pages/AnalisisPage'))
 const DocumentosPublicosPage = lazy(() => import('@/features/documentos-publicos/pages/DocumentosPublicosPage'))
 const UnauthorizedPage = lazy(() => import('@/features/errors/pages/UnauthorizedPage'))
@@ -332,6 +333,16 @@ export function AppRouter() {
               <ProtectedRoute requiredPermiso={permisosFor('reportes')}>
                 <Suspense fallback={<LoadingFallback />}>
                   <ReportesPage />
+                </Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/envio-reportes"
+            element={
+              <ProtectedRoute requiredPermiso={permisosFor('envioReportes')}>
+                <Suspense fallback={<LoadingFallback />}>
+                  <EnvioReportesPage />
                 </Suspense>
               </ProtectedRoute>
             }
