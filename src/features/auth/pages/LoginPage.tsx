@@ -186,6 +186,20 @@ export default function LoginPage() {
             <strong>Trabajadores de la Salud</strong>
           </span>
         </span>
+        <a
+          className="site-return"
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("/");
+          }}
+          aria-label="Volver al sitio de la Cohorte"
+        >
+          <span>Explorar la Cohorte</span>
+          <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </a>
       </header>
 
       {/* ── Main stage ─────────────────────────────────────────────── */}
