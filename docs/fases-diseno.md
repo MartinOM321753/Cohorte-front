@@ -88,6 +88,14 @@ Casos puntuales:
 - Cambiarla es una operación administrativa (ver endpoints).
 - No se puede desactivar sin activar otra (constraint).
 
+**Efectos secundarios al activar una nueva fase** (confirmado):
+
+1. **Refrescar dashboards / analítica**: invalidar cachés de agregaciones y disparar recálculo de los endpoints `/dashboard/*` y `/analisis/*` para que incluyan la nueva fase.
+2. **Notificación interna** a los servicios suscritos (p. ej. reportes programados, exportadores) para que ajusten su fase por defecto.
+3. **Aviso a usuarios**: enviar notificación (correo y/o push según infraestructura disponible) a todos los usuarios activos, informando el cambio de fase. Útil para coordinar al equipo clínico y de laboratorio.
+
+Backend debe dejar esto en una operación transaccional: si cualquiera de los tres pasos falla, la activación se revierte y queda registrado en bitácora.
+
 ### 3.2 Asignación de la fase al capturar
 
 | Escenario | Regla |
@@ -111,6 +119,8 @@ Hoy el código tiene el literal `"F4"` en:
 - `src/features/biobanco/api/biobanco.api.ts:1022` — comentario que menciona el formato
 
 Debe pasar a `{prefijo}/{folio}/{codigoFase}`, donde `codigoFase` viene de la fase de la muestra. **El backend es quien genera la etiqueta**; el frontend solo lo muestra.
+
+**Regla confirmada**: la etiqueta se fija al momento de rotular la muestra y es inmutable. Si mañana se activa F5, las muestras recolectadas en F4 conservan `/F4` para siempre; nunca se re-etiqueta físicamente. El campo `idFase` de la muestra sí puede cambiarse por admin (con bitácora), pero la cadena de etiqueta impresa no se regenera. Esto protege la trazabilidad física y evita reimprimir rótulos pegados en tubos.
 
 Implicación: el prefijo F1/F2/F3 vendrá en etiquetas de muestras históricas y en etiquetas de nuevas alícuotas derivadas de muestras históricas.
 
@@ -177,6 +187,47 @@ El endpoint que alimenta las gráficas debe:
 - Devolver una estructura multi-serie: `{ series: [{ fase: {...}, puntos: [...] }, ...] }`.
 - Aceptar filtro `idFase` multi-valor.
 
+### 4.5 Resumen por fase (nuevo)
+
+Endpoint dedicado para dashboards:
+
+```
+GET /api/fases/resumen
+```
+
+Devuelve una fila por fase con los conteos agregados listos para consumo del dashboard:
+
+```json
+{
+  "data": [
+    {
+      "fase": { "id": 1, "codigo": "F1", "nombre": "..." },
+      "participantesIngresados": 1240,
+      "muestrasRecolectadas": 0,
+      "estudiosRealizados": 0,
+      "resultadosExamenes": 0,
+      "protocolosUsados": 3
+    },
+    {
+      "fase": { "id": 4, "codigo": "F4", "nombre": "..." },
+      "participantesIngresados": 0,
+      "muestrasRecolectadas": 5230,
+      "estudiosRealizados": 1105,
+      "resultadosExamenes": 4890,
+      "protocolosUsados": 7
+    }
+  ]
+}
+```
+
+Alternativa por una sola fase: `GET /api/fases/{id}/resumen`.
+
+Este endpoint es **requisito** del dashboard multi-fase; no reutilizar listados con `?idFase` + conteos en frontend (sería N+1 peticiones y sumas duplicadas).
+
+### 4.6 Filtro `idFase` en endpoints agregados existentes
+
+Los endpoints de dashboard y analítica que ya existen (ver §6.2 para el inventario completo) deben aceptar `idFase` como query param multi-valor y, cuando aplique, agrupar su respuesta por fase. Para los dashboards globales (`/dashboard/stats`, `/dashboard/examenes-calidad`, `/dashboard/biobanco-ocupacion`, etc.), el default sin `idFase` es la **fase activa**, no todas las fases — así el usuario que no toca filtro sigue viendo el estado actual del sistema.
+
 ---
 
 ## 5. Plan de migración de datos
@@ -231,6 +282,42 @@ Trabajo del lado frontend que depende de que los endpoints estén listos:
 - **Analítica**: multi-serie por fase como se describe en 3.6.
 - **Biobanco**: al navegar cajas/refrigeradores, mostrar la fase de cada muestra (útil para auditoría visual).
 
+#### Inventario de endpoints/pantallas agregadas existentes que hay que adaptar
+
+Resultado del barrido del código (`src/features/dashboard`, `src/features/analisis`, `src/features/reportes`):
+
+**Dashboard** (`src/features/dashboard/hooks/useDashboard.ts`):
+
+| Endpoint | Pantalla / componente | Qué requiere |
+|---|---|---|
+| `GET /dashboard/stats` | `DashboardPage` tarjetas de totales | Aceptar `?idFase=`; default = fase activa |
+| `GET /dashboard/agenda-hoy` | Agenda del día | Solo mostrar fase como badge; sin filtro |
+| `GET /dashboard/somatometria-global` | Gráfica longitudinal de somatometría | Agrupar por fase, estructura multi-serie |
+| `GET /dashboard/examenes-global` | Gráfica longitudinal de exámenes | Agrupar por fase, estructura multi-serie |
+| `GET /dashboard/examenes-calidad` | Tarjeta enRango/fueraDeRango | Aceptar `?idFase=`; default = fase activa |
+| `GET /dashboard/biobanco-ocupacion` | Ocupación de refrigeradores | Aceptar `?idFase=`; sumar por fase |
+| `GET /dashboard/biobanco-cajas` | Ocupación por caja | Aceptar `?idFase=` |
+
+**Analítica** (`src/features/analisis/hooks/useAnalisis.ts`):
+
+| Endpoint | Pantalla / componente | Qué requiere |
+|---|---|---|
+| `GET /analisis/instituciones` | Filtros panel | Sin cambios |
+| `GET /analisis/metricas` | Filtros panel | Sin cambios |
+| `POST /analisis/agregado` | `VistaSerie` | Agrupar por fase, multi-serie |
+| `POST /analisis/correlacion` | `VistaCorrelacion` | Permitir filtro `idFase` y color por fase |
+| `POST /analisis/dispersion-temporal` | `VistaDispersionTemporal` | Permitir filtro `idFase` y color por fase |
+| `POST /analisis/exportar`, `/exportar-crudo` | Exportación | Incluir columna `fase` en el export |
+| `GET /analisis/vistas`, `POST /analisis/vistas` | Vistas guardadas | El modelo de vista incluye el filtro de fase persistido |
+
+**Reportes** (`src/features/reportes/`):
+
+El editor de reportes/plantillas (`ReportesPage`, `EditorPlantilla`, `EditorFormula`, `InsertarDatoEnCelda`) no agrega datos por sí mismo, pero sí referencia datos de participantes y resultados. Requiere:
+
+- Al insertar un dato en una celda (`InsertarDatoEnCelda`), permitir filtrar por fase si el reporte es específico de una.
+- Al emitir el reporte (`EmitirReporteDialog`), la plantilla puede declarar una fase objetivo.
+- Las fórmulas (`FormulasPanel`) que agregan resultados deben admitir el parámetro de fase.
+
 ### 6.3 Hardcodes "F4" a eliminar
 
 Listados en §3.4. Reemplazar por lectura de la fase del registro, no de un literal.
@@ -271,14 +358,14 @@ Cuando backend esté listo, el frontend sigue este orden (cada paso entregable p
 
 ---
 
-## 9. Preguntas abiertas para backend
+## 9. Pendientes por responder desde backend
 
-- ¿El cambio de fase activa debe disparar algún trabajo asíncrono (notificaciones, recalcular dashboards, etc.)?
-- ¿Se requieren reportes por fase ya existentes que haya que adaptar?
-- ¿La bitácora actual puede recibir los eventos nuevos (`FASE_ACTIVADA`, `FASE_OVERRIDE_*`) o requiere nuevos tipos de acción?
-- ¿Se quiere un endpoint de "resumen por fase" para dashboards (total participantes, total muestras, etc.)?
-- ¿Las etiquetas de muestras futuras cambiarían formato si se cambia la fase activa, o las muestras ya recolectadas conservan su prefijo? (Recomendación: conservar el prefijo tal cual se generó, nunca re-etiquetar.)
+Las demás preguntas abiertas quedaron resueltas y reflejadas arriba. Lo único que **sigue abierto** y bloquea cerrar el contrato:
+
+- **Bitácora**: ¿la tabla de bitácora actual admite registrar eventos genéricos (acción + payload libre) y ya acepta nuevos códigos como `FASE_ACTIVADA`, `FASE_OVERRIDE_PACIENTE`, `FASE_OVERRIDE_MUESTRA`, `FASE_OVERRIDE_ESTUDIO`, `FASE_OVERRIDE_RESULTADO`, `FASE_OVERRIDE_PROTOCOLO`? ¿O hay un catálogo cerrado que requiere alta explícita de tipos de acción antes de poder usarlos?
+
+Si la respuesta es "catálogo cerrado", backend debe dar de alta esos códigos en la misma migración que crea la tabla `fase`.
 
 ---
 
-**Estado del documento**: propuesta inicial para revisión con el equipo de backend. Cualquier cambio acordado se refleja aquí antes de iniciar implementación.
+**Estado del documento**: diseño cerrado del lado producto/frontend; único pendiente es confirmar el mecanismo de bitácora con backend.
