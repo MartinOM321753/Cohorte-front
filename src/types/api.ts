@@ -115,6 +115,11 @@ export interface Paciente {
    */
   soloConsulta?: boolean
   tieneAcceso?: boolean
+  /**
+   * Fase en la que el participante entró al estudio. Inmutable salvo admin.
+   * Los participantes cargados antes de introducir fases quedaron como F1.
+   */
+  faseIngreso?: FaseResumen
 }
 
 export interface PacienteRequestDTO {
@@ -132,6 +137,11 @@ export interface PacienteRequestDTO {
    * la valida contra el conjunto autorizado y la ignora al actualizar.
    */
   idInstitucion?: number
+  /**
+   * Fase de ingreso del participante. Si se omite, backend usa la fase activa.
+   * Solo pantallas de carga histórica deberían mandar un valor distinto de la activa.
+   */
+  idFaseIngreso?: number
 }
 
 // ============================================
@@ -204,6 +214,8 @@ export interface PacienteResumenDTO {
   uuid: string
   /** Estado del participante. false → sus muestras están en cuarentena (mutaciones bloqueadas). */
   activo?: boolean
+  /** Fase en la que ingresó al estudio. */
+  faseIngreso?: FaseResumen
 }
 
 export interface UsuarioResumenDTO {
@@ -413,6 +425,8 @@ export interface EstudioListDTO {
    * sigue siendo de esta institución, pero su expediente no se puede abrir.
    */
   pacienteAlcanzable?: boolean
+  /** Fase en la que se realizó el estudio. */
+  fase?: FaseResumen
 }
 
 /** Full detail DTO — returned by GET /estudios/{id} */
@@ -426,6 +440,8 @@ export interface EstudioMedico {
   tipoEstudio: TipoEstudio
   resultados: ResultadoEstudioResponse[]
   adjuntos: EstudioAdjuntoRequestDTO[]
+  /** Fase en la que se realizó el estudio. Los resultados heredan esta fase. */
+  fase?: FaseResumen
 }
 
 export interface EstudioMedicoRequestDTO {
@@ -436,6 +452,8 @@ export interface EstudioMedicoRequestDTO {
   observaciones?: string
   resultados?: ResultadoEstudioRequestDTO[]
   adjuntos?: EstudioAdjuntoRequestDTO[]
+  /** Si se omite, backend usa la fase activa. */
+  idFase?: number
 }
 
 // ============================================
@@ -494,6 +512,8 @@ export interface ResultadoExamen {
   observaciones?: string
   fechaResultado: string
   fechaCreacion?: string
+  /** Fase a la que pertenece el resultado. */
+  fase?: FaseResumen
 }
 
 export interface ResultadoExamenRequestDTO {
@@ -503,6 +523,8 @@ export interface ResultadoExamenRequestDTO {
   valorObtenido: number
   observaciones?: string
   fechaResultado: string
+  /** Si se omite, backend usa la fase activa. */
+  idFase?: number
 }
 
 // ============================================
@@ -708,12 +730,20 @@ export interface Protocolo {
   idTipoOrigen: number
   nombreTipoOrigen?: string | null
   tubos: TuboProtocolo[]
+  /**
+   * Fase a la que pertenece el protocolo. Los protocolos históricos
+   * (reconstruidos para cargar muestras de F1/F2/F3) viven aquí con
+   * activo=false.
+   */
+  fase?: FaseResumen
 }
 
 export interface ProtocoloRequestDTO {
   nombre: string
   descripcion?: string
   idTipoOrigen: number
+  /** Si se omite, backend usa la fase activa. */
+  idFase?: number
 }
 
 // ── Procesamiento de un participante con un protocolo ────────────────────────
@@ -863,6 +893,12 @@ export interface Muestra {
   idPosicionCaja: number
   activo: boolean
   estadoMuestra?: EstadoMuestra | null
+  /**
+   * Fase en la que se recolectó la muestra. El prefijo de fase en
+   * `etiqueta` (`/F1`, `/F4`…) se fija al rotular y nunca se re-etiqueta,
+   * aunque este campo cambie por un override administrativo.
+   */
+  fase?: FaseResumen
 }
 
 export interface MuestraRequestDTO {
@@ -883,6 +919,8 @@ export interface MuestraRequestDTO {
    */
   generarAlicuotas?: boolean
   planAlicuotas?: PlanAlicuotasRequest
+  /** Si se omite, backend usa la fase activa. Requerido para carga histórica. */
+  idFase?: number
 }
 
 export interface MuestraDetalleDTO {
@@ -934,6 +972,8 @@ export interface MuestraDetalleDTO {
   nombreProtocolo?: string | null
   ordenTubo?: number | null
   accionTubo?: string | null
+  /** Fase en la que se recolectó la muestra. */
+  fase?: FaseResumen
   /** Solo presente en respuesta de creación cuando se auto-generaron alícuotas */
   alicuotasGeneradas?: number | null
   /** Estado actual de la muestra en el biobanco */
@@ -2258,4 +2298,66 @@ export interface ResultadoCargaMuestras {
   alicuotasUbicadas: number
   padresAgotadas: number
   detalle: DetalleCargaMuestras[]
+}
+
+// ============================================
+// FASES DEL ESTUDIO
+// ============================================
+
+/**
+ * Una etapa del estudio longitudinal. Hoy el sistema vive en F4; las fases
+ * anteriores (F1, F2, F3) existen para cargar históricos y comparar resultados
+ * a lo largo del tiempo.
+ *
+ * Solo un registro puede tener `activa=true` a la vez — es la fase por defecto
+ * para toda captura nueva que no especifique `idFase`.
+ */
+export interface Fase {
+  id: number
+  uuid: string
+  codigo: string
+  nombre: string
+  descripcion?: string | null
+  orden: number
+  fechaInicio?: string | null
+  fechaFin?: string | null
+  activa: boolean
+  fechaRegistro: string
+  fechaActualizacion: string
+}
+
+export interface FaseRequestDTO {
+  codigo: string
+  nombre: string
+  descripcion?: string
+  orden: number
+  fechaInicio?: string
+  fechaFin?: string
+}
+
+/** Objeto compacto incluido en DTOs de otras entidades para no inflar el payload. */
+export interface FaseResumen {
+  id: number
+  codigo: string
+  nombre: string
+}
+
+/**
+ * Resumen agregado por fase para el dashboard. Lo devuelve
+ * `GET /api/fases/resumen` listo para pintar sin más agregaciones del lado
+ * frontend.
+ */
+export interface FaseResumenAgregado {
+  fase: FaseResumen
+  participantesIngresados: number
+  muestrasRecolectadas: number
+  estudiosRealizados: number
+  resultadosExamenes: number
+  protocolosUsados: number
+}
+
+/** Payload de los endpoints de override — cambiar la fase de un registro ya creado. */
+export interface CambioFaseRequestDTO {
+  idFase: number
+  motivo: string
 }
