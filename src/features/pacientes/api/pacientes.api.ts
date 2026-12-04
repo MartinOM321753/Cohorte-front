@@ -199,10 +199,15 @@ export async function getPacientesPaginados(params: {
   /** Inactivos con cita sin confirmar. Ignora soloActivos cuando es true. */
   seguimiento?: boolean
   idInstitucionFiltro?: number
+  /** Multi-valor: IDs de fase de ingreso a incluir. Vacío = todas. */
+  idFase?: number[]
 }): Promise<PacientesPaginados> {
+  const { idFase, ...rest } = params
   const response = await axiosInstance.get<ApiResponse<PacientesPaginados>>(
     '/pacientes/paginado',
-    { params }
+    {
+      params: { ...rest, idFase: idFase && idFase.length > 0 ? idFase.join(',') : undefined },
+    }
   )
   return response.data.data
 }
