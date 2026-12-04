@@ -44,6 +44,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog'
 import { FaseBadge } from '@/features/fases/components/FaseBadge'
+import { useGetFaseActiva } from '@/features/fases/hooks/useFases'
 
 const ACCION_LABEL: Record<AccionTubo, string> = {
   GUARDAR: 'Guardar entero',
@@ -162,6 +163,8 @@ interface TuboFormProps {
 }
 
 function TuboForm({ initial, tipos, onSave, onCancel, loading }: TuboFormProps) {
+  const { data: faseActiva } = useGetFaseActiva()
+  const codigoFase = faseActiva?.codigo ?? 'F4'
   const [nombre, setNombre] = useState(initial?.nombre ?? '')
   const [prefijo, setPrefijo] = useState(initial?.prefijoCodigo ?? '')
   const [orden, setOrden] = useState(initial?.orden != null ? String(initial.orden) : '')
@@ -251,7 +254,7 @@ function TuboForm({ initial, tipos, onSave, onCancel, loading }: TuboFormProps) 
         </div>
       </div>
       <p className="text-[11px] text-muted-foreground -mt-1">
-        El Nº de tubo (T) ordena y distingue los tubos primarios en la etiqueta: <code>…F4-T{'{N}'}</code>.
+        El Nº de tubo (T) ordena y distingue los tubos primarios en la etiqueta: <code>…{codigoFase}-T{'{N}'}</code>.
       </p>
 
       <div className="space-y-1.5">
