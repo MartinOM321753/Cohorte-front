@@ -43,6 +43,7 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog'
+import { FaseBadge } from '@/features/fases/components/FaseBadge'
 
 const ACCION_LABEL: Record<AccionTubo, string> = {
   GUARDAR: 'Guardar entero',
@@ -597,6 +598,7 @@ function ProtocoloCard({ protocolo, tipos, puedeEditar }: ProtocoloCardProps) {
             </div>
           </button>
           <div className="flex items-center gap-1.5 shrink-0">
+            <FaseBadge fase={protocolo.fase} />
             <Badge variant={protocolo.activo ? 'default' : 'secondary'} className="text-xs">
               {protocolo.activo ? 'Activo' : 'Inactivo'}
             </Badge>

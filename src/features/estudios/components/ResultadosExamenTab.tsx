@@ -81,6 +81,7 @@ import {
 import { cn } from '@/lib/utils'
 import { DocumentosDialog } from '@/features/documentos/components/DocumentosDialog'
 import { useGetConfiguracionHorarioActiva } from '@/features/configuracion/hooks/useHorarios'
+import { FaseBadge } from '@/features/fases/components/FaseBadge'
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -445,6 +446,7 @@ export function ResultadosExamenTab() {
                   <TableRow>
                     <TableHead>Fecha</TableHead>
                     <TableHead>Examen</TableHead>
+                    <TableHead className="w-20">Fase</TableHead>
                     <TableHead className="text-right">Valor</TableHead>
                     <TableHead>Estado</TableHead>
                     <TableHead />
@@ -466,6 +468,9 @@ export function ResultadosExamenTab() {
                         </TableCell>
                         <TableCell className="text-sm">
                           {r.examen?.nombreExamen || `#${r.idExamen}`}
+                        </TableCell>
+                        <TableCell>
+                          <FaseBadge fase={r.fase} />
                         </TableCell>
                         <TableCell className="text-right font-mono text-sm">
                           {r.valorObtenido}

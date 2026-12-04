@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { getFullName } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
+import { FaseBadge } from "@/features/fases/components/FaseBadge";
 import type { Paciente } from "@/types/api";
 
 interface PacientesTableProps {
@@ -148,6 +149,13 @@ export function PacientesTable({
       id: "sexo",
       header: "Sexo",
       cell: ({ row }) => <SexoBadge sexo={row.original.persona.sexo} />,
+    },
+    {
+      id: "faseIngreso",
+      header: "Fase",
+      cell: ({ row }) => (
+        <FaseBadge fase={row.original.faseIngreso} title="Fase en la que ingresó al estudio" />
+      ),
     },
     ...(incluirJerarquia
       ? [
