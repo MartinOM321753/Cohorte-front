@@ -2145,6 +2145,14 @@ export function MuestrasTab() {
                           <div className="min-w-0 flex-1">
                             <span className="font-semibold text-sm">Folio {rc.folioPaciente}</span>
                             <Badge variant="secondary" className="ml-2 text-[10px]">{rc.nombreTipo ?? 'Sin protocolo'}</Badge>
+                            {rc.fase && (
+                              <span
+                                className="ml-2 inline-flex items-center text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-500/40 bg-indigo-500/10 rounded-full px-2 py-0.5"
+                                title={`Fase: ${rc.fase.nombre}`}
+                              >
+                                {rc.fase.codigo}
+                              </span>
+                            )}
                           </div>
                         </div>
                         <p className="mt-1.5 text-xs text-muted-foreground truncate">{rc.nombrePaciente}</p>

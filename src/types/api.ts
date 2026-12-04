@@ -1845,6 +1845,8 @@ export interface ResumenProcedimientoDTO {
   alicuotas: number
   almacenadas: number
   pendientes: number
+  /** Fase del procedimiento. Todas las muestras de una misma toma la comparten. */
+  fase?: FaseResumen
 }
 
 export interface FiltrosResumenQuery {
