@@ -2,6 +2,7 @@ import type { ColumnDef, PaginationState } from "@tanstack/react-table";
 import { useState } from "react";
 import {
   Activity,
+  CalendarClock,
   CalendarPlus,
   FileText,
   KeyRound,
@@ -33,6 +34,7 @@ import {
 import { getFullName } from "@/lib/utils";
 import { useAuthStore } from "@/stores/authStore";
 import { FaseBadge } from "@/features/fases/components/FaseBadge";
+import { CambiarFaseDialog, type EntidadConFaseTarget } from "@/features/fases/components/CambiarFaseDialog";
 import type { Paciente } from "@/types/api";
 
 interface PacientesTableProps {
@@ -100,6 +102,8 @@ export function PacientesTable({
 
   // Participante pendiente de confirmar el cambio de estado.
   const [toggleTarget, setToggleTarget] = useState<Paciente | null>(null);
+  const [faseTarget, setFaseTarget] = useState<EntidadConFaseTarget | null>(null);
+  const puedeOverrideFase = hasPermiso("FASE_OVERRIDE");
 
   const abrirExpediente = (p: Paciente) =>
     navigate("/pacientes/expediente", { state: { uuid: p.uuid } });
@@ -303,6 +307,22 @@ export function PacientesTable({
                 {onToggleActivo && (
                   <>
                 <DropdownMenuSeparator />
+                {puedeOverrideFase && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFaseTarget({
+                        entidad: 'paciente',
+                        uuid: p.uuid,
+                        etiqueta: `${getFullName(p.persona)} · ${p.folio}`,
+                        faseActual: p.faseIngreso,
+                      });
+                    }}
+                  >
+                    <CalendarClock className="mr-2 h-4 w-4" />
+                    Cambiar fase de ingreso
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onClick={(e) => {
                     e.stopPropagation();
@@ -386,6 +406,12 @@ export function PacientesTable({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <CambiarFaseDialog
+        open={faseTarget !== null}
+        onClose={() => setFaseTarget(null)}
+        target={faseTarget}
+      />
     </>
   );
 }
