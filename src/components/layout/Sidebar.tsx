@@ -41,6 +41,7 @@ import {
   X,
   FileText,
   ScanLine,
+  CalendarClock,
 } from 'lucide-react'
 
 interface NavItem {
@@ -129,6 +130,13 @@ const navItems: NavItem[] = [
     href: '/instituciones',
     icon: Network,
     permisos: permisosFor('instituciones'),
+    group: 'Sistema',
+  },
+  {
+    label: 'Fases',
+    href: '/fases',
+    icon: CalendarClock,
+    permisos: permisosFor('fases'),
     group: 'Sistema',
   },
   {

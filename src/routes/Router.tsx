@@ -31,6 +31,7 @@ const ConfiguracionSolicitudesPage = lazy(() => import('@/features/configuracion
 const CitasPage        = lazy(() => import('@/features/citas/pages/CitasPage'))
 const UsuariosPage     = lazy(() => import('@/features/usuarios/pages/UsuariosPage'))
 const InstitucionesPage= lazy(() => import('@/features/instituciones/pages/InstitucionesPage'))
+const FasesPage        = lazy(() => import('@/features/fases/pages/FasesPage'))
 const PerfilPage       = lazy(() => import('@/features/perfil/pages/PerfilPage'))
 const BitacoraAccesosPage  = lazy(() => import('@/features/bitacora/pages/BitacoraAccesosPage'))
 const BitacoraAccionesPage = lazy(() => import('@/features/bitacora/pages/BitacoraAccionesPage'))
@@ -352,6 +353,16 @@ export function AppRouter() {
               <ProtectedRoute requiredPermiso={permisosFor('instituciones')}>
                 <Suspense fallback={<LoadingFallback />}>
                   <InstitucionesPage />
+                </Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/fases"
+            element={
+              <ProtectedRoute requiredPermiso={permisosFor('fases')}>
+                <Suspense fallback={<LoadingFallback />}>
+                  <FasesPage />
                 </Suspense>
               </ProtectedRoute>
             }

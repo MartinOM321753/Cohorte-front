@@ -24,6 +24,7 @@ export const FEATURE_PERMISOS: Record<string, string[]> = {
                      'TRASLADOS_ACCEDER'],
   usuarios:         ['USUARIOS_ACCEDER'],
   instituciones:    ['INSTITUCIONES_ACCEDER'],
+  fases:            ['FASES_GESTIONAR'],
   catalogos:        ['CATALOGOS_ACCEDER'],
   bitacoraAccesos:  ['BITACORA_ACCESOS_VER'],
   bitacoraAcciones: ['BITACORA_ACCIONES_VER'],
