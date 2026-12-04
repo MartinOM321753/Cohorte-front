@@ -140,6 +140,13 @@ const navItems: NavItem[] = [
     group: 'Sistema',
   },
   {
+    label: 'Importar histórico',
+    href: '/fases/importar-historico',
+    icon: Upload,
+    permisos: permisosFor('importarHistorico'),
+    group: 'Sistema',
+  },
+  {
     label: 'Catálogos',
     href: '/catalogos',
     icon: Database,
