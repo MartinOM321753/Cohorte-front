@@ -1205,6 +1205,7 @@ export function MuestrasTab() {
     sexo: filtros.sexo,
     folioDesde: filtros.folioDesde,
     folioHasta: filtros.folioHasta,
+    idsFase: [...filtros.idsFase].sort((a, b) => a - b),
   }), [incluirHistorico, hideDevueltasHuerfanas, busquedaDiferida, filtros])
 
   const criteriosResumen = useMemo<CriteriosResumen>(() => ({
@@ -1216,6 +1217,7 @@ export function MuestrasTab() {
     sexo: filtros.sexo,
     folioDesde: filtros.folioDesde,
     folioHasta: filtros.folioHasta,
+    idsFase: [...filtros.idsFase].sort((a, b) => a - b),
   }), [incluirHistorico, busquedaDiferida, filtros])
 
   const resumenQuery = useResumenProcedimientos(criteriosResumen)

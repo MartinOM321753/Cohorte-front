@@ -207,6 +207,7 @@ export async function getPaginaMuestras(filtros: FiltrosMuestrasQuery) {
   if (filtros.sexo) params.sexo = filtros.sexo
   if (filtros.folioDesde) params.folioDesde = filtros.folioDesde
   if (filtros.folioHasta) params.folioHasta = filtros.folioHasta
+  if (filtros.idsFase?.length) params.idsFase = filtros.idsFase
   if (filtros.uuidPaciente) params.uuidPaciente = filtros.uuidPaciente
   if (filtros.idToma != null) params.idToma = filtros.idToma
   else if (filtros.idProtocolo != null) params.idProtocolo = filtros.idProtocolo
@@ -232,6 +233,7 @@ export async function getResumenProcedimientos(filtros: FiltrosResumenQuery) {
   if (filtros.sexo) params.sexo = filtros.sexo
   if (filtros.folioDesde) params.folioDesde = filtros.folioDesde
   if (filtros.folioHasta) params.folioHasta = filtros.folioHasta
+  if (filtros.idsFase?.length) params.idsFase = filtros.idsFase
 
   const response = await api.get<ApiResponse<ResumenProcedimientoDTO[]>>(
     '/almacenamiento/muestras/resumen',

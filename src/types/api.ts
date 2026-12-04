@@ -1826,6 +1826,8 @@ export interface FiltrosMuestrasQuery {
   sexo?: string
   folioDesde?: string
   folioHasta?: string
+  /** IDs de fase. Vacío = todas. */
+  idsFase?: number[]
   uuidPaciente?: string
   idProtocolo?: number
   idToma?: number
@@ -1854,6 +1856,8 @@ export interface FiltrosResumenQuery {
   sexo?: string
   folioDesde?: string
   folioHasta?: string
+  /** IDs de fase. Vacío = todas. */
+  idsFase?: number[]
 }
 
 /** Matches Spring Data's Page<T> JSON serialization */
