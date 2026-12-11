@@ -102,6 +102,30 @@ export function BloqueFormulario({ idCuestionario, idBloque, soloLectura }: Prop
     [marcas],
   )
 
+  // Las columnas de la escala salen del catalogo MAYORITARIO, no del primero que
+  // aparezca: si la primera pregunta tiene un catalogo distinto (P13_1 con DM1/DM2
+  // frente a 37 preguntas con fechas de diagnostico), tomarla como referencia la
+  // deja sola y EscalaPreguntas la descarta por tener un solo renglon.
+  const enEscala = bloque?.seccion.presentacion === 'ESCALA'
+  const columnas = useMemo(() => {
+    const vars = bloque?.variables ?? []
+    if (!enEscala || vars.length === 0) return [] as typeof vars[0]['opciones']
+    const conteo = new Map<string, { n: number; opciones: typeof vars[0]['opciones'] }>()
+    for (const v of vars) {
+      if (v.tipo !== 'OPCION_UNICA' || v.opciones.length < 2) continue
+      const clave = v.opciones.map((o) => o.codigo).join('|')
+      const entrada = conteo.get(clave)
+      if (entrada) entrada.n++
+      else conteo.set(clave, { n: 1, opciones: v.opciones })
+    }
+    let mejor: typeof vars[0]['opciones'] = []
+    let max = 0
+    for (const { n, opciones } of conteo.values()) {
+      if (n > max) { max = n; mejor = opciones }
+    }
+    return mejor
+  }, [enEscala, bloque?.variables])
+
   if (isLoading) {
     return (
       <div className="space-y-3">
@@ -135,15 +159,6 @@ export function BloqueFormulario({ idCuestionario, idBloque, soloLectura }: Prop
     aviso: avisoDe(marcas[v.id] ?? 'NINGUNA'),
   }))
   const sueltas = bloque.variables.filter((v) => !esCelda(v))
-
-  // La otra tabla: un renglon por pregunta y una columna por opcion. Las columnas
-  // salen del catalogo de la primera pregunta que las tenga, que es el que todas
-  // comparten; lo que no encaje se pinta debajo como siempre.
-  const enEscala = bloque.seccion.presentacion === 'ESCALA'
-  const columnas = enEscala
-    ? (bloque.variables.find((v) => v.tipo === 'OPCION_UNICA' && v.opciones.length >= 2)
-        ?.opciones ?? [])
-    : []
   const mismasOpciones = (v: { tipo: string; opciones: Array<{ codigo: string }> }) =>
     v.tipo === 'OPCION_UNICA' && v.opciones.length === columnas.length
     && v.opciones.every((o, i) => o.codigo === columnas[i].codigo)
