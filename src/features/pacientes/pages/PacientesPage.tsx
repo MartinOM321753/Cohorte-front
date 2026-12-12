@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/select";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useDebounce } from "@/hooks/useDebounce";
+import { FaseMultiFilter } from "@/features/fases/components/FaseMultiFilter";
 import type { Paciente } from "@/types/api";
 import type { PaginationState } from "@tanstack/react-table";
 
@@ -56,6 +57,7 @@ export default function PacientesPage() {
   );
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm.trim(), 350);
+  const [faseFilter, setFaseFilter] = useState<number[]>([]);
 
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
@@ -86,6 +88,7 @@ export default function PacientesPage() {
     seguimiento,
     idInstitucionFiltro:
       incluirJerarquia && idInstitucionFiltro ? idInstitucionFiltro : undefined,
+    idFase: faseFilter.length > 0 ? faseFilter : undefined,
   });
 
   const pacientes = data?.content ?? [];
@@ -281,6 +284,15 @@ export default function PacientesPage() {
             <Building2 className="h-3.5 w-3.5" strokeWidth={1.75} />
             Jerarquía
           </Button>
+
+          <FaseMultiFilter
+            value={faseFilter}
+            onChange={(ids) => {
+              setFaseFilter(ids);
+              setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+            }}
+            emptyLabel="Todas las fases"
+          />
 
           {incluirJerarquia && (
             <Select

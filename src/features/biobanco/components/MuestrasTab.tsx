@@ -635,6 +635,14 @@ export function PadreCard({ muestra, numAlicuotas, alicuotasPendientes = 0, tras
                   idInstitucion={muestra.idInstitucion}
                   nombreInstitucion={muestra.nombreInstitucion}
                 />
+                {muestra.fase && (
+                  <span
+                    className="inline-flex items-center text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-500/40 bg-indigo-500/10 rounded-full px-2 py-0.5"
+                    title={`Fase: ${muestra.fase.nombre}`}
+                  >
+                    {muestra.fase.codigo}
+                  </span>
+                )}
                 {muestra.tipoMuestra && (
                   <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground border rounded-full px-2 py-0.5">
                     <FlaskConical className="h-2.5 w-2.5" />
@@ -903,6 +911,14 @@ export function AlicuotaCard({ muestra, trasladoInfo, actions, cabeceraDeLote }:
                 mostrarSiempre
                 accion="Generada por"
               />
+              {muestra.fase && (
+                <span
+                  className="inline-flex items-center text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-500/40 bg-indigo-500/10 rounded-full px-2 py-0.5"
+                  title={`Fase: ${muestra.fase.nombre}`}
+                >
+                  {muestra.fase.codigo}
+                </span>
+              )}
               {muestra.numeroEnLote != null ? (
                 <span className="inline-flex items-center text-[10px] font-medium text-amber-600 dark:text-amber-400 border border-amber-500/30 bg-amber-500/10 rounded-full px-2 py-0.5">
                   {muestra.numeroLote != null ? `Lote ${muestra.numeroLote} · ` : ''}#{muestra.numeroEnLote}
@@ -1205,6 +1221,7 @@ export function MuestrasTab() {
     sexo: filtros.sexo,
     folioDesde: filtros.folioDesde,
     folioHasta: filtros.folioHasta,
+    idsFase: [...filtros.idsFase].sort((a, b) => a - b),
   }), [incluirHistorico, hideDevueltasHuerfanas, busquedaDiferida, filtros])
 
   const criteriosResumen = useMemo<CriteriosResumen>(() => ({
@@ -1216,6 +1233,7 @@ export function MuestrasTab() {
     sexo: filtros.sexo,
     folioDesde: filtros.folioDesde,
     folioHasta: filtros.folioHasta,
+    idsFase: [...filtros.idsFase].sort((a, b) => a - b),
   }), [incluirHistorico, busquedaDiferida, filtros])
 
   const resumenQuery = useResumenProcedimientos(criteriosResumen)
@@ -2127,6 +2145,14 @@ export function MuestrasTab() {
                           <div className="min-w-0 flex-1">
                             <span className="font-semibold text-sm">Folio {rc.folioPaciente}</span>
                             <Badge variant="secondary" className="ml-2 text-[10px]">{rc.nombreTipo ?? 'Sin protocolo'}</Badge>
+                            {rc.fase && (
+                              <span
+                                className="ml-2 inline-flex items-center text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-500/40 bg-indigo-500/10 rounded-full px-2 py-0.5"
+                                title={`Fase: ${rc.fase.nombre}`}
+                              >
+                                {rc.fase.codigo}
+                              </span>
+                            )}
                           </div>
                         </div>
                         <p className="mt-1.5 text-xs text-muted-foreground truncate">{rc.nombrePaciente}</p>

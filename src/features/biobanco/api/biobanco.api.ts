@@ -207,6 +207,7 @@ export async function getPaginaMuestras(filtros: FiltrosMuestrasQuery) {
   if (filtros.sexo) params.sexo = filtros.sexo
   if (filtros.folioDesde) params.folioDesde = filtros.folioDesde
   if (filtros.folioHasta) params.folioHasta = filtros.folioHasta
+  if (filtros.idsFase?.length) params.idsFase = filtros.idsFase
   if (filtros.uuidPaciente) params.uuidPaciente = filtros.uuidPaciente
   if (filtros.idToma != null) params.idToma = filtros.idToma
   else if (filtros.idProtocolo != null) params.idProtocolo = filtros.idProtocolo
@@ -232,6 +233,7 @@ export async function getResumenProcedimientos(filtros: FiltrosResumenQuery) {
   if (filtros.sexo) params.sexo = filtros.sexo
   if (filtros.folioDesde) params.folioDesde = filtros.folioDesde
   if (filtros.folioHasta) params.folioHasta = filtros.folioHasta
+  if (filtros.idsFase?.length) params.idsFase = filtros.idsFase
 
   const response = await api.get<ApiResponse<ResumenProcedimientoDTO[]>>(
     '/almacenamiento/muestras/resumen',
@@ -1019,8 +1021,9 @@ export interface MuestraEscaneadaDTO {
  * Resuelve el contenido de una etiqueta leída.
  *
  * La etiqueta viaja como parámetro y no en la ruta porque lleva diagonales
- * ("C1/001103/F4"): en la ruta partiría el path, y codificada como %2F la
- * rechaza el contenedor antes de llegar al controlador.
+ * ("C1/001103/F4" para una muestra de la fase 4, o F1/F2/F3 para una
+ * muestra histórica): en la ruta partiría el path, y codificada como %2F
+ * la rechaza el contenedor antes de llegar al controlador.
  */
 export async function buscarMuestraPorEtiqueta(etiqueta: string): Promise<MuestraEscaneadaDTO> {
   const response = await api.get<ApiResponse<MuestraEscaneadaDTO>>(

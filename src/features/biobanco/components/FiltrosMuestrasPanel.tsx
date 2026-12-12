@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
+import { FaseMultiFilter } from '@/features/fases/components/FaseMultiFilter'
 import type { TipoMuestra } from '@/types/api'
 
 export interface FiltrosMuestra {
@@ -40,6 +41,8 @@ export interface FiltrosMuestra {
   /** Folio de participante; se comparan como números, no como texto. */
   folioDesde: string
   folioHasta: string
+  /** IDs de fase. Vacío = todas las fases. */
+  idsFase: number[]
 }
 
 export const FILTROS_VACIOS: FiltrosMuestra = {
@@ -49,6 +52,7 @@ export const FILTROS_VACIOS: FiltrosMuestra = {
   sexo: '',
   folioDesde: '',
   folioHasta: '',
+  idsFase: [],
 }
 
 export function contarFiltrosActivos(f: FiltrosMuestra): number {
@@ -57,6 +61,7 @@ export function contarFiltrosActivos(f: FiltrosMuestra): number {
   if (f.tipos.length > 0) n++
   if (f.sexo) n++
   if (f.folioDesde || f.folioHasta) n++
+  if (f.idsFase.length > 0) n++
   return n
 }
 
@@ -219,6 +224,19 @@ export function FiltrosMuestrasPanel({ filtros, onChange, tiposMuestra }: Props)
                 </Button>
               ))}
             </div>
+          </div>
+
+          <Separator />
+
+          {/* Fases ------------------------------------------------------ */}
+          <div className="space-y-2">
+            <Label className="text-xs font-medium">Fase</Label>
+            <FaseMultiFilter
+              value={filtros.idsFase}
+              onChange={(ids) => set('idsFase', ids)}
+              emptyLabel="Todas las fases"
+              className="w-full"
+            />
           </div>
 
           <Separator />
