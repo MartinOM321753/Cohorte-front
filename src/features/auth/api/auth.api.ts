@@ -113,13 +113,13 @@ export async function loginUser(
   const institucion = institucionDto && (institucionDto.uuid || institucionDto.nombre)
     ? {
         id: typeof institucionDto.id === 'number' ? institucionDto.id : undefined,
-        uuid: institucionDto.uuid || '',
-        nombre: institucionDto.nombre || '',
+        uuid: institucionDto.uuid ?? '',
+        nombre: institucionDto.nombre ?? '',
       }
     : null
 
   const user: UserData = {
-    uuid: dto?.uuid || '',
+    uuid: dto?.uuid ?? '',
     username: dto?.username || credentials.identifier,
     nombreCompleto: nombreCompleto || credentials.identifier,
     rol: rolNombre,

@@ -1,3 +1,561 @@
 <!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Publicaciones de la Cohorte | Cohorte de Trabajadores de la Salud</title>
+<meta name="description" content="Explora los más de 100 artículos científicos publicados por la Cohorte de Trabajadores de la Salud."/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet"/>
+<link href="theme.css?v=68" rel="stylesheet"/>
+<link href="retroalimentacion.css?v=49" rel="stylesheet"/>
+<link rel="stylesheet" href="viewport.css?v=60"/>
+<script defer src="i18n.js?v=74"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
 
-<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Publicaciones de la Cohorte | Cohorte de Trabajadores de la Salud</title><link href="theme.css?v=42" rel="stylesheet"/><link href="retroalimentacion.css?v=49" rel="stylesheet"/><link rel="stylesheet" href="viewport.css?v=54"/><script defer src="i18n.js?v=65"></script></head><body><main class="section pending-page"><div class="wrap"><a class="institution-back" href="index.html">← Volver al sitio</a><span class="eyebrow">Cohorte de Trabajadores de la Salud</span><h1>Publicaciones de la Cohorte</h1><p>Próximamente</p></div></main></body></html>
+/* Ocultar picker de idioma flotante en esta página */
+.floating-language{display:none!important}
+
+/* ── Hero ── */
+.pub-hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(115deg,#172b24 0%,#245744 55%,#2c5a44 100%);
+  color:#fff;padding:0
+}
+.pub-hero-inner{
+  position:relative;z-index:2;
+  max-width:80rem;margin:0 auto;
+  padding:32px 2rem 0
+}
+
+/* Breadcrumb */
+.pub-breadcrumb{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:13px;display:flex;align-items:center;gap:6px;
+  margin-bottom:12px
+}
+.pub-breadcrumb a{color:#b8c8b0;text-decoration:none;transition:color .2s}
+.pub-breadcrumb a:hover{color:#fff}
+.pub-breadcrumb span{color:#d0d7c9}
+.pub-breadcrumb strong{color:rgba(255,255,255,.85);font-weight:400}
+.pub-breadcrumb-line{
+  height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 45%,transparent 75%);
+  margin-bottom:0
+}
+
+/* Hero content area */
+.pub-hero-content{
+  display:flex;flex-direction:column;
+  padding:48px 0 56px;
+  gap:40px
+}
+@media(min-width:1024px){
+  .pub-hero-content{
+    flex-direction:row;align-items:center;justify-content:space-between;
+    padding:52px 0 60px
+  }
+}
+
+.pub-hero-text{flex:1;max-width:640px}
+.pub-hero-text h1{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(32px,4.5vw,52px);
+  font-weight:500;line-height:1.12;letter-spacing:-.02em;
+  margin:0 0 18px;color:#fff
+}
+.pub-hero-text p{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:16px;line-height:1.7;color:#d1d5db;
+  margin:0;max-width:520px
+}
+
+/* Metrics */
+.pub-metrics{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:0;flex-shrink:0
+}
+@media(min-width:1024px){
+  .pub-metrics{min-width:360px}
+}
+.pub-metric{
+  text-align:center;padding:0 20px;
+  position:relative
+}
+.pub-metric:not(:last-child)::after{
+  content:'';position:absolute;right:0;top:10%;height:80%;
+  width:1px;background:rgba(255,255,255,.15)
+}
+.pub-metric-value{
+  display:block;font-family:'Inter',system-ui,sans-serif;
+  font-size:clamp(24px,3vw,32px);font-weight:500;
+  color:#d6c38b;line-height:1.2;white-space:nowrap
+}
+.pub-metric-label{
+  display:block;font-family:'Inter',system-ui,sans-serif;
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:#b8c8b0;margin-top:6px
+}
+
+/* Fondo decorativo hero (moléculas) */
+.pub-hero-deco{
+  position:absolute;right:0;top:0;width:100%;height:100%;
+  pointer-events:none;
+  background:url('bg-molecules.webp') no-repeat right -40px top -20px;
+  background-size:65% auto;
+  opacity:.6;
+  -webkit-mask-image:linear-gradient(to right,transparent 15%,black 45%);
+  mask-image:linear-gradient(to right,transparent 15%,black 45%)
+}
+@media(max-width:767px){
+  .pub-hero-deco{
+    background-size:85% auto;background-position:right -20px top 0;
+    opacity:.35;
+    -webkit-mask-image:linear-gradient(to right,transparent 5%,black 30%);
+    mask-image:linear-gradient(to right,transparent 5%,black 30%)
+  }
+}
+
+/* ── Toolbar ── */
+.pub-toolbar{
+  background:#f0ede4;border-bottom:1px solid rgba(199,172,118,.2);
+  padding:20px 0;position:sticky;top:0;z-index:10
+}
+.pub-toolbar-inner{
+  max-width:80rem;margin:0 auto;padding:0 2rem
+}
+.pub-search{position:relative;margin-bottom:12px}
+.pub-search input{
+  width:100%;height:48px;
+  padding:0 16px 0 44px;
+  background:#fff;border:1px solid #e5e7eb;border-radius:8px;
+  font-family:'Inter',system-ui,sans-serif;font-size:15px;color:#111827;
+  outline:none;transition:border-color .2s,box-shadow .2s
+}
+.pub-search input:focus{border-color:#18493a;box-shadow:0 0 0 3px rgba(24,73,58,.08)}
+.pub-search input::placeholder{color:#8a8575}
+.pub-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a8575;pointer-events:none}
+
+/* Category pills carousel */
+.pub-pills-wrap{position:relative;display:flex;align-items:center;gap:6px}
+.pub-pills-arrow{
+  flex-shrink:0;width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid #d1d5db;border-radius:50%;
+  background:#fff;cursor:pointer;color:#374151;
+  font-family:'Inter',system-ui,sans-serif;font-size:14px;font-weight:600;
+  transition:all .2s;user-select:none
+}
+.pub-pills-arrow:hover{border-color:#245744;color:#245744;background:#f0fdf4}
+.pub-pills{
+  display:flex;align-items:center;gap:8px;
+  overflow-x:auto;padding:4px 0 4px;flex:1;
+  scrollbar-width:none;-ms-overflow-style:none;
+  scroll-behavior:smooth
+}
+.pub-pills::-webkit-scrollbar{display:none}
+.pub-pill{
+  flex-shrink:0;
+  padding:6px 14px;border:1px solid #e5e7eb;border-radius:9999px;
+  background:#fff;
+  font-family:'Inter',system-ui,sans-serif;font-size:12px;font-weight:500;
+  color:#374151;cursor:pointer;white-space:nowrap;
+  transition:all .2s
+}
+.pub-pill:hover{border-color:#18493a;color:#18493a}
+.pub-pill.active{background:#245744;color:#fff;border-color:#245744}
+
+/* Results bar */
+.pub-results-bar{
+  max-width:80rem;margin:0 auto;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:24px 2rem 16px;
+  font-family:'Inter',system-ui,sans-serif
+}
+.pub-results-count{font-size:12px;color:#4b5563}
+.pub-sort{
+  font-size:12px;font-weight:500;color:#374151;
+  background:none;border:none;cursor:pointer;
+  font-family:'Inter',system-ui,sans-serif;
+  display:flex;align-items:center;gap:4px
+}
+.pub-sort:hover{color:#111827}
+
+/* ── Body / Cards ── */
+.pub-body{
+  background:#f6f3ea url('bg-waves.webp') no-repeat center center;
+  background-size:cover;background-attachment:fixed;
+  position:relative;
+  padding:0 0 140px;min-height:60vh
+}
+.pub-body-deco{display:none}
+
+.pub-grid{
+  position:relative;z-index:1;
+  max-width:80rem;margin:0 auto;padding:0 2rem;
+  display:grid;grid-template-columns:repeat(1,1fr);gap:24px;align-items:start
+}
+@media(min-width:768px){.pub-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.pub-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* Card */
+.pub-card{
+  background:#fff;border:1px solid #e5e7eb;border-radius:12px;
+  padding:24px;display:flex;flex-direction:column;
+  cursor:pointer;position:relative;
+  transition:box-shadow .4s ease
+}
+.pub-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.pub-card.expanded{
+  box-shadow:0 12px 40px rgba(0,0,0,.1);
+  z-index:5
+}
+
+.pub-card .pub-card-authors .authors-full{display:none}
+.pub-card.expanded .pub-card-authors .authors-short{display:none}
+.pub-card.expanded .pub-card-authors .authors-full{display:inline}
+.pub-card.expanded h3{-webkit-line-clamp:unset;overflow:visible}
+.pub-card.expanded .pub-card-abstract{-webkit-line-clamp:unset;overflow:visible}
+
+.pub-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pub-card-theme{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:#245744;background:#e6f0ec;
+  padding:4px 10px;border-radius:6px;
+  display:inline-block
+}
+.pub-card-year{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:12px;font-weight:700;color:#1f2937
+}
+
+.pub-card h3{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:15px;font-weight:700;line-height:1.4;color:#111827;
+  margin:0 0 8px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden
+}
+.pub-card-authors{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:12px;color:#6b7280;line-height:1.5;margin:0 0 12px
+}
+.pub-card-abstract{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:12px;color:#4b5563;line-height:1.6;
+  border-left:2px solid #c5b37f;padding-left:10px;
+  flex:1;margin:0 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+
+.pub-card-foot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:16px;margin-top:16px;border-top:1px solid #f3f4f6
+}
+.pub-card-lang{
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:11px;font-weight:600;color:#4b5563;
+  background:#f3f4f6;padding:2px 8px;border-radius:4px
+}
+.pub-card-link{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:12px;font-weight:500;color:#fff;
+  background:#245744;border:none;border-radius:9999px;
+  padding:7px 16px;text-decoration:none;
+  transition:background .2s
+}
+.pub-card-link:hover{background:#1e4a3a}
+.pub-card-link svg{width:12px;height:12px;transform:rotate(-45deg);transition:transform .3s ease}
+.pub-card:hover .pub-card-link svg{transform:rotate(-45deg) scale(1.1)}
+.pub-card-arrow{display:none}
+
+/* Empty */
+.pub-empty{text-align:center;padding:80px 20px;color:#6b7280;position:relative;z-index:1}
+.pub-empty h3{font-family:'Inter',system-ui,sans-serif;font-size:22px;font-weight:600;color:#111827;margin:0 0 8px}
+.pub-empty p{font-family:'Inter',system-ui,sans-serif;font-size:15px;margin:0}
+
+/* Mobile tweaks */
+@media(max-width:639px){
+  .pub-hero-inner{padding:24px 1.25rem 0}
+  .pub-hero-content{padding:32px 0 40px;gap:28px}
+  .pub-metric{padding:0 8px}
+  .pub-metric-value{font-size:18px}
+  .pub-metric-label{font-size:11px;letter-spacing:.08em}
+  .pub-toolbar-inner{padding:0 1.25rem}
+  .pub-results-bar{padding:20px 1.25rem 12px}
+  .pub-grid{padding:0 1.25rem;gap:16px}
+}
+</style>
+</head><body>
+
+<!-- ════ HERO ════ -->
+<section class="pub-hero">
+  <div class="pub-hero-deco"></div>
+
+  <div class="pub-hero-inner">
+    <!-- Breadcrumb -->
+    <nav class="pub-breadcrumb" aria-label="Navegación">
+      <a href="index.html">← Inicio</a>
+      <span>/</span>
+      <strong>Publicaciones científicas</strong>
+    </nav>
+    <div class="pub-breadcrumb-line"></div>
+
+    <!-- Two-column content -->
+    <div class="pub-hero-content">
+      <div class="pub-hero-text">
+        <h1>Publicaciones científicas</h1>
+        <p>Más de dos décadas de investigación han generado evidencia científica en diversas áreas de la salud de la población mexicana.</p>
+      </div>
+      <div class="pub-metrics">
+        <div class="pub-metric">
+          <span class="pub-metric-value" id="stat-total">—</span>
+          <span class="pub-metric-label">Artículos</span>
+        </div>
+        <div class="pub-metric">
+          <span class="pub-metric-value" id="stat-temas">—</span>
+          <span class="pub-metric-label">Áreas temáticas</span>
+        </div>
+        <div class="pub-metric">
+          <span class="pub-metric-value" id="stat-rango">—</span>
+          <span class="pub-metric-label">Años de publicación</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ TOOLBAR ════ -->
+<div class="pub-toolbar">
+  <div class="pub-toolbar-inner">
+    <div class="pub-search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="pub-search" placeholder="Buscar por título, autor o tema..." autocomplete="off"/>
+    </div>
+    <div class="pub-pills-wrap">
+      <span class="pub-pills-arrow" id="pills-left">&lt;</span>
+      <div class="pub-pills" id="pub-filters"></div>
+      <span class="pub-pills-arrow" id="pills-right">&gt;</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════ RESULTS BAR ════ -->
+<div class="pub-body">
+  <div class="pub-results-bar">
+    <span class="pub-results-count" id="pub-count"></span>
+    <button class="pub-sort" id="pub-sort">Ordenar por: Más recientes <span>▾</span></button>
+  </div>
+
+  <div class="pub-body-deco"></div>
+
+  <h2 class="sr-only">Listado de artículos</h2>
+  <div class="pub-grid" id="pub-grid"></div>
+  <div class="pub-empty" id="pub-empty" hidden>
+    <h3>Sin resultados</h3>
+    <p>Intenta con otros términos de búsqueda o ajusta los filtros.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var articles = [];
+  var activeTheme = null;
+  var searchTerm = '';
+  var sortAsc = false;
+
+  fetch('publicaciones-data.json')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      articles = data;
+      init();
+    });
+
+  function init(){
+    var themes = [];
+    var themeSet = {};
+    var minY = 9999, maxY = 0;
+    articles.forEach(function(a){
+      if(a.tema && !themeSet[a.tema]){ themeSet[a.tema]=1; themes.push(a.tema); }
+      if(a.anio > maxY) maxY = a.anio;
+      if(a.anio && a.anio < minY) minY = a.anio;
+    });
+    themes.sort();
+
+    document.getElementById('stat-total').textContent = '+' + articles.length;
+    document.getElementById('stat-temas').textContent = themes.length;
+    document.getElementById('stat-rango').textContent = minY + '–' + maxY;
+
+    var filtersEl = document.getElementById('pub-filters');
+    var allBtn = document.createElement('button');
+    allBtn.className = 'pub-pill active';
+    allBtn.textContent = 'Todos';
+    allBtn.onclick = function(){ activeTheme = null; updateFilters(); render(); };
+    filtersEl.appendChild(allBtn);
+
+    themes.forEach(function(t){
+      var btn = document.createElement('button');
+      btn.className = 'pub-pill';
+      btn.textContent = t;
+      btn.onclick = function(){
+        activeTheme = (activeTheme === t) ? null : t;
+        updateFilters();
+        render();
+      };
+      filtersEl.appendChild(btn);
+    });
+
+    var pillsScroll = filtersEl;
+    var scrollStep = 200;
+    document.getElementById('pills-left').addEventListener('click', function(){
+      pillsScroll.scrollLeft -= scrollStep;
+    });
+    document.getElementById('pills-right').addEventListener('click', function(){
+      pillsScroll.scrollLeft += scrollStep;
+    });
+    pillsScroll.addEventListener('wheel', function(e){
+      if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      pillsScroll.scrollLeft += e.deltaY;
+    }, {passive:false});
+
+    document.getElementById('pub-search').addEventListener('input', function(e){
+      searchTerm = e.target.value.toLowerCase();
+      render();
+    });
+
+    document.getElementById('pub-sort').addEventListener('click', function(){
+      sortAsc = !sortAsc;
+      this.innerHTML = 'Ordenar por: ' + (sortAsc ? 'Más antiguos' : 'Más recientes') + ' <span>▾</span>';
+      render();
+    });
+
+    render();
+  }
+
+  function updateFilters(){
+    var btns = document.querySelectorAll('.pub-pill');
+    btns.forEach(function(b, i){
+      if(i === 0) b.className = 'pub-pill' + (activeTheme ? '' : ' active');
+      else b.className = 'pub-pill' + (b.textContent === activeTheme ? ' active' : '');
+    });
+  }
+
+  function normalize(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+
+  function detectLang(a){
+    var t = (a.titulo || '').toLowerCase();
+    var abs = (a.abstract || '').toLowerCase();
+    var esWords = /\b(de|del|la|las|los|en|el|una|con|para|entre|por|como|sobre)\b/;
+    if(esWords.test(t)) return 'ES';
+    if(esWords.test(abs.substring(0,80))) return 'ES';
+    return 'EN';
+  }
+
+  function truncateAuthors(str){
+    if(!str) return '';
+    var parts = str.split(',');
+    if(parts.length <= 2) return str;
+    return parts[0].trim() + ' et al.';
+  }
+
+  function render(){
+    var filtered = articles.filter(function(a){
+      if(activeTheme && a.tema !== activeTheme) return false;
+      if(searchTerm){
+        var haystack = normalize(a.titulo + ' ' + a.autores + ' ' + a.tema + ' ' + a.anio);
+        var needle = normalize(searchTerm);
+        if(haystack.indexOf(needle) === -1) return false;
+      }
+      return true;
+    });
+
+    if(sortAsc){
+      filtered.sort(function(a,b){ return (a.anio||0) - (b.anio||0); });
+    } else {
+      filtered.sort(function(a,b){ return (b.anio||0) - (a.anio||0); });
+    }
+
+    var grid = document.getElementById('pub-grid');
+    var empty = document.getElementById('pub-empty');
+    var count = document.getElementById('pub-count');
+
+    count.textContent = filtered.length + ' de ' + articles.length + ' artículos';
+
+    if(filtered.length === 0){
+      grid.innerHTML = '';
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+
+    var html = '';
+    filtered.forEach(function(a){
+      var lang = detectLang(a);
+      html += '<article class="pub-card">'
+        + '<span class="pub-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>'
+        + '<div class="pub-card-head">'
+        + '<span class="pub-card-theme">' + esc(a.tema) + '</span>'
+        + '<span class="pub-card-year">' + a.anio + '</span>'
+        + '</div>'
+        + '<h3>' + esc(a.titulo) + '</h3>'
+        + '<p class="pub-card-authors"><span class="authors-short">' + esc(truncateAuthors(a.autores)) + '</span><span class="authors-full">' + esc(a.autores) + '</span></p>'
+        + '<p class="pub-card-abstract">' + esc(a.abstract) + '</p>'
+        + '<div class="pub-card-foot">'
+        + '<span class="pub-card-lang">' + lang + '</span>'
+        + (a.link ? '<a class="pub-card-link" href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">Leer artículo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>' : '')
+        + '</div></article>';
+    });
+    grid.innerHTML = html;
+    bindCardToggle();
+  }
+
+  function bindCardToggle(){
+    var ease = 'cubic-bezier(.22,1,.36,1)';
+
+    document.querySelectorAll('.pub-card').forEach(function(card){
+      var running = null;
+      function clear(){
+        if(running){ running.cancel(); running = null; }
+        card.style.height = '';
+        card.style.overflow = '';
+      }
+
+      card.addEventListener('click', function(e){
+        if(e.target.closest('.pub-card-link')) return;
+        clear();
+        var isExpanded = card.classList.contains('expanded');
+
+        if(!isExpanded){
+          var h0 = card.offsetHeight;
+          card.classList.add('expanded');
+          var h1 = card.offsetHeight;
+          if(h1 <= h0) return;
+          card.style.height = h0 + 'px';
+          card.style.overflow = 'hidden';
+          running = card.animate(
+            [{height:h0+'px'},{height:h1+'px'}],
+            {duration:800, easing:ease}
+          );
+          running.onfinish = function(){ running=null; card.style.height=''; card.style.overflow=''; };
+          running.oncancel = function(){ running=null; };
+        } else {
+          var h0 = card.offsetHeight;
+          card.classList.remove('expanded');
+          card.offsetHeight;
+          var h1 = card.offsetHeight;
+          card.style.height = h0 + 'px';
+          card.style.overflow = 'hidden';
+          running = card.animate(
+            [{height:h0+'px'},{height:h1+'px'}],
+            {duration:800, easing:ease}
+          );
+          running.onfinish = function(){ running=null; card.style.height=''; card.style.overflow=''; };
+          running.oncancel = function(){ running=null; };
+        }
+      });
+    });
+  }
+
+  function esc(s){ var d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+})();
+</script>
+</body></html>

@@ -71,8 +71,8 @@ export default function ResetPasswordPage() {
     validateResetToken(token)
       .then(() => setTokenState("valid"))
       .catch((err: any) => {
-        const msg: string = err?.response?.data?.message || "";
-        setTokenError(msg || "El enlace ha expirado o ya fue utilizado.");
+        const msg: string = err?.response?.data?.message ?? "";
+        setTokenError(msg ?? "El enlace ha expirado o ya fue utilizado.");
         setTokenState(tokenStateFromMessage(msg));
       });
   }, [token]);
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
       setSuccess(true);
     } catch (err: any) {
       const msg: string =
-        err?.response?.data?.message || err?.message || "Error al actualizar la contraseña.";
+        err?.response?.data?.message ?? err?.message ?? "Error al actualizar la contraseña.";
       const normalizedMsg = normalizeErrorMessage(msg);
       if (
         normalizedMsg.includes("expir") ||
