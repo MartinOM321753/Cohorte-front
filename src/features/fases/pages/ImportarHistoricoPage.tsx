@@ -11,6 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -86,11 +87,11 @@ export default function ImportarHistoricoPage() {
   const validarArchivo = (file: File) => {
     const ext = file.name.toLowerCase().slice(file.name.lastIndexOf('.'))
     if (!EXTENSIONES_PERMITIDAS.includes(ext)) {
-      alert(`Formato no soportado. Use ${EXTENSIONES_PERMITIDAS.join(', ')}`)
+      toast.error(`Formato no soportado. Use ${EXTENSIONES_PERMITIDAS.join(', ')}`)
       return false
     }
     if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-      alert(`El archivo excede los ${MAX_SIZE_MB} MB`)
+      toast.error(`El archivo excede los ${MAX_SIZE_MB} MB`)
       return false
     }
     return true

@@ -46,7 +46,7 @@ export async function updateFase(id: number, data: FaseRequestDTO) {
  * y dispara aviso a usuarios — todo transaccional.
  */
 export async function activarFase(id: number) {
-  const response = await api.post<ApiResponse<Fase>>(`${BASE}/${id}/activar`)
+  const response = await api.patch<ApiResponse<Fase>>(`${BASE}/${id}/activar`)
   return response.data.data
 }
 
@@ -65,12 +65,12 @@ export async function getResumenPorFase() {
 // ============================================
 
 export async function cambiarFaseIngresoPaciente(uuid: string, data: CambioFaseRequestDTO) {
-  const response = await api.put<ApiResponse<void>>(`/pacientes/${uuid}/fase-ingreso`, data)
+  const response = await api.put<ApiResponse<void>>(`/pacientes/${uuid}/fase`, data)
   return response.data.data
 }
 
-export async function cambiarFaseMuestra(uuid: string, data: CambioFaseRequestDTO) {
-  const response = await api.put<ApiResponse<void>>(`/muestras/${uuid}/fase`, data)
+export async function cambiarFaseMuestra(id: number, data: CambioFaseRequestDTO) {
+  const response = await api.put<ApiResponse<void>>(`/muestras/${id}/fase`, data)
   return response.data.data
 }
 
@@ -79,8 +79,8 @@ export async function cambiarFaseEstudio(id: number, data: CambioFaseRequestDTO)
   return response.data.data
 }
 
-export async function cambiarFaseResultadoExamen(uuid: string, data: CambioFaseRequestDTO) {
-  const response = await api.put<ApiResponse<void>>(`/resultados-examen/${uuid}/fase`, data)
+export async function cambiarFaseResultadoExamen(id: number, data: CambioFaseRequestDTO) {
+  const response = await api.put<ApiResponse<void>>(`/resultados-examen/${id}/fase`, data)
   return response.data.data
 }
 

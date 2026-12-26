@@ -76,10 +76,10 @@ export function FaseFormModal({ open, onClose, fase, nextOrden }: FaseFormModalP
     const payload = {
       codigo: data.codigo,
       nombre: data.nombre,
-      descripcion: data.descripcion || undefined,
+      descripcion: data.descripcion ?? undefined,
       orden: data.orden,
-      fechaInicio: data.fechaInicio || undefined,
-      fechaFin: data.fechaFin || undefined,
+      fechaInicio: data.fechaInicio ?? undefined,
+      fechaFin: data.fechaFin ?? undefined,
     }
     try {
       if (fase) {
@@ -117,12 +117,13 @@ export function FaseFormModal({ open, onClose, fase, nextOrden }: FaseFormModalP
               <Label htmlFor="codigo">Código</Label>
               <Input
                 id="codigo"
-                className="font-mono"
+                className="font-mono uppercase"
                 placeholder="F1"
-                {...register('codigo')}
-                onChange={(e) => {
-                  e.target.value = e.target.value.toUpperCase()
-                }}
+                {...register('codigo', {
+                  onChange: (e) => {
+                    e.target.value = e.target.value.toUpperCase()
+                  },
+                })}
               />
               {errors.codigo && (
                 <p className="text-xs text-destructive">{errors.codigo.message}</p>

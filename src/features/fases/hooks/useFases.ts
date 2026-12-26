@@ -70,7 +70,7 @@ export function useCreateFase() {
       toast.success('Fase creada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear la fase'
+      const message = error.response?.data?.message ?? 'Error al crear la fase'
       toast.error(message)
     },
   })
@@ -86,7 +86,7 @@ export function useUpdateFase() {
       toast.success('Fase actualizada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar la fase'
+      const message = error.response?.data?.message ?? 'Error al actualizar la fase'
       toast.error(message)
     },
   })
@@ -103,11 +103,19 @@ export function useActivarFase() {
   return useMutation({
     mutationFn: (id: number) => activarFase(id),
     onSuccess: (fase) => {
-      queryClient.invalidateQueries()
+      queryClient.invalidateQueries({ queryKey: ['fases'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      queryClient.invalidateQueries({ queryKey: ['pacientes'] })
+      queryClient.invalidateQueries({ queryKey: ['muestras'] })
+      queryClient.invalidateQueries({ queryKey: ['biobanco'] })
+      queryClient.invalidateQueries({ queryKey: ['estudios'] })
+      queryClient.invalidateQueries({ queryKey: ['resultados-examen'] })
+      queryClient.invalidateQueries({ queryKey: ['examenes'] })
+      queryClient.invalidateQueries({ queryKey: ['protocolos'] })
       toast.success(`Fase activa: ${fase.codigo} – ${fase.nombre}`)
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'No se pudo activar la fase'
+      const message = error.response?.data?.message ?? 'No se pudo activar la fase'
       toast.error(message)
     },
   })
@@ -126,7 +134,7 @@ export function useCambiarFaseIngresoPaciente() {
       toast.success('Fase de ingreso actualizada')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'No se pudo cambiar la fase de ingreso'
+      const message = error.response?.data?.message ?? 'No se pudo cambiar la fase de ingreso'
       toast.error(message)
     },
   })
@@ -136,15 +144,15 @@ export function useCambiarFaseMuestra() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ uuid, data }: { uuid: string; data: CambioFaseRequestDTO }) =>
-      cambiarFaseMuestra(uuid, data),
+    mutationFn: ({ id, data }: { id: number; data: CambioFaseRequestDTO }) =>
+      cambiarFaseMuestra(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['muestras'] })
       queryClient.invalidateQueries({ queryKey: ['biobanco'] })
       toast.success('Fase de la muestra actualizada')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'No se pudo cambiar la fase de la muestra'
+      const message = error.response?.data?.message ?? 'No se pudo cambiar la fase de la muestra'
       toast.error(message)
     },
   })
@@ -161,7 +169,7 @@ export function useCambiarFaseEstudio() {
       toast.success('Fase del estudio actualizada')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'No se pudo cambiar la fase del estudio'
+      const message = error.response?.data?.message ?? 'No se pudo cambiar la fase del estudio'
       toast.error(message)
     },
   })
@@ -171,15 +179,15 @@ export function useCambiarFaseResultadoExamen() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ uuid, data }: { uuid: string; data: CambioFaseRequestDTO }) =>
-      cambiarFaseResultadoExamen(uuid, data),
+    mutationFn: ({ id, data }: { id: number; data: CambioFaseRequestDTO }) =>
+      cambiarFaseResultadoExamen(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['resultados-examen'] })
       queryClient.invalidateQueries({ queryKey: ['examenes'] })
       toast.success('Fase del resultado actualizada')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'No se pudo cambiar la fase del resultado'
+      const message = error.response?.data?.message ?? 'No se pudo cambiar la fase del resultado'
       toast.error(message)
     },
   })
@@ -197,7 +205,7 @@ export function useCambiarFaseProtocolo() {
       toast.success('Fase del protocolo actualizada')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'No se pudo cambiar la fase del protocolo'
+      const message = error.response?.data?.message ?? 'No se pudo cambiar la fase del protocolo'
       toast.error(message)
     },
   })
