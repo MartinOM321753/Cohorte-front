@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertTriangle, ArrowLeft, Check, ChevronLeft, ChevronRight, Send,
+  AlertTriangle, ArrowLeft, Check, ChevronLeft, ChevronRight, ChevronsUpDown, Send,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+} from '@/components/ui/command'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Progress } from '@/components/ui/progress'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -344,6 +348,7 @@ export function FormularioParticipante({ idCuestionario, nombre, onSalir }: Prop
                       valor={valores[p.id] ?? ''}
                       problema={invalidos[p.id]}
                       aviso={avisoDe[p.id]}
+                      usarSelector={bloque.presentacion === 'SELECTOR'}
                       onChange={(v) => cambiar(p.id, v)}
                     />
                   ))}
@@ -412,12 +417,13 @@ export function FormularioParticipante({ idCuestionario, nombre, onSalir }: Prop
 
 // ── Una pregunta ────────────────────────────────────────────────────────────
 
-function Pregunta({ pregunta, valor, problema, aviso, onChange }: {
+function Pregunta({ pregunta, valor, problema, aviso, usarSelector, onChange }: {
   pregunta: PreguntaParticipante
   valor: string
   problema?: string
   /** Lo que el servidor advierte de esta respuesta. No impide guardar. */
   aviso?: { mensaje: string; impideEnviar: boolean }
+  usarSelector?: boolean
   onChange: (valor: string) => void
 }) {
   return (
@@ -445,7 +451,7 @@ function Pregunta({ pregunta, valor, problema, aviso, onChange }: {
       />
 
       <div className="mt-3">
-        <Control pregunta={pregunta} valor={valor} onChange={onChange} />
+        <Control pregunta={pregunta} valor={valor} usarSelector={usarSelector} onChange={onChange} />
       </div>
 
       {problema && (
@@ -472,9 +478,10 @@ function Pregunta({ pregunta, valor, problema, aviso, onChange }: {
   )
 }
 
-function Control({ pregunta, valor, onChange }: {
+function Control({ pregunta, valor, usarSelector, onChange }: {
   pregunta: PreguntaParticipante
   valor: string
+  usarSelector?: boolean
   onChange: (valor: string) => void
 }) {
   switch (pregunta.tipo) {
@@ -497,11 +504,18 @@ function Control({ pregunta, valor, onChange }: {
       if (pregunta.opciones.length === 0) {
         return <Input value={valor} onChange={(e) => onChange(e.target.value)} />
       }
+      if (usarSelector && pregunta.opciones.length > 0) {
+        return (
+          <SelectorParticipante
+            opciones={pregunta.opciones}
+            valor={valor}
+            onChange={onChange}
+          />
+        )
+      }
       return (
         <RadioGroup
           value={valor}
-          // Volver a pulsar la opcion elegida la quita: en una pregunta no obligatoria,
-          // una respuesta puesta por error tiene que poder deshacerse.
           onValueChange={(v) => onChange(v === valor ? '' : v)}
           className="gap-2.5"
         >
@@ -566,4 +580,66 @@ function Control({ pregunta, valor, onChange }: {
         />
       )
   }
+}
+
+function SelectorParticipante({ opciones, valor, onChange }: {
+  opciones: Array<{ codigo: string; etiqueta: string }>
+  valor: string
+  onChange: (valor: string) => void
+}) {
+  const [abierto, setAbierto] = useState(false)
+  const seleccionada = opciones.find((o) => o.codigo === valor)
+
+  return (
+    <Popover open={abierto} onOpenChange={setAbierto}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={abierto}
+          className="w-full justify-between font-normal"
+        >
+          {seleccionada
+            ? <span className="truncate">{seleccionada.etiqueta}</span>
+            : valor
+              ? <span className="truncate font-mono text-xs">{valor}</span>
+              : <span className="text-muted-foreground">Seleccione una opción…</span>}
+          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+        <Command>
+          <CommandInput placeholder="Buscar…" />
+          <CommandList>
+            <CommandEmpty>Sin resultados.</CommandEmpty>
+            <CommandGroup>
+              {valor !== '' && (
+                <CommandItem
+                  value="\u0000quitar-seleccion"
+                  onSelect={() => { onChange(''); setAbierto(false) }}
+                  className="text-muted-foreground"
+                >
+                  <Check className="mr-2 size-4 opacity-0" />
+                  Quitar selección
+                </CommandItem>
+              )}
+              {opciones.map((o) => (
+                <CommandItem
+                  key={o.codigo}
+                  value={o.etiqueta}
+                  onSelect={() => {
+                    onChange(o.codigo === valor ? '' : o.codigo)
+                    setAbierto(false)
+                  }}
+                >
+                  <Check className={cn('mr-2 size-4', valor === o.codigo ? 'opacity-100' : 'opacity-0')} />
+                  {o.etiqueta}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  )
 }

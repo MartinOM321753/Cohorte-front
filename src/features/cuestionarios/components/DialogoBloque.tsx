@@ -65,6 +65,12 @@ const PRESENTACIONES: Record<PresentacionSeccion, { etiqueta: string; detalle: s
       + 'actividades por nueve días de la 112. Hace falta decir qué celda ocupa cada '
       + 'pregunta; si no, no hay tabla que pintar.',
   },
+  SELECTOR: {
+    etiqueta: 'Selector con buscador',
+    detalle: 'Las preguntas de opción única se pintan como un desplegable con campo de '
+      + 'búsqueda: útil cuando el catálogo es largo —estados, municipios, nacionalidades— '
+      + 'y buscar es más rápido que recorrer la lista.',
+  },
 }
 
 interface Props {
@@ -171,7 +177,7 @@ export function DialogoBloque({ idTipo, bloque, onCerrar }: Props) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(['LISTA', 'ESCALA', 'MATRIZ'] as const).map((p) => (
+                {(['LISTA', 'ESCALA', 'MATRIZ', 'SELECTOR'] as const).map((p) => (
                   <SelectItem key={p} value={p}>{PRESENTACIONES[p].etiqueta}</SelectItem>
                 ))}
               </SelectContent>
@@ -218,7 +224,7 @@ export function DialogoBloque({ idTipo, bloque, onCerrar }: Props) {
                 <div className="space-y-1.5 @sm:col-span-3">
                   <Label htmlFor="llave" className="text-xs">Pregunta llave</Label>
                   <Select
-                    value={llaveActual || '\u0000'}
+                    value={llaveActual ?? '\u0000'}
                     onValueChange={(v) => cambiar({ llave: v === '\u0000' ? '' : v, valor: '' })}
                   >
                     <SelectTrigger id="llave">

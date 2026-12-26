@@ -104,7 +104,7 @@ export function miraSiHayRespuesta(operador: OperadorDependencia | null | undefi
  * un renglon por pregunta y una columna por opcion, que es la forma de la
  * frecuencia alimentaria, el AGES o el indice de Barthel.
  */
-export type PresentacionSeccion = 'LISTA' | 'MATRIZ' | 'ESCALA'
+export type PresentacionSeccion = 'LISTA' | 'MATRIZ' | 'ESCALA' | 'SELECTOR'
 
 // ── Catalogo ────────────────────────────────────────────────────────────────
 

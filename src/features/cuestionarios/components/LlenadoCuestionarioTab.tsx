@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, FileWarning, Lock, Scale, Unlock,
+  ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, FileWarning, Lock, Scale, Search, Unlock, X,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -21,8 +21,8 @@ import { BloqueFormulario } from './BloqueFormulario'
 import { DiscrepanciasPanel } from './DiscrepanciasPanel'
 import { EstadoCuestionarioBadge } from './EstadoCuestionarioBadge'
 import {
-  useBloques, useCerrarCuestionario, useCuestionario, useCuestionarios, useFaltantes,
-  useReabrirCuestionario, useTiposCuestionario, useValidarCuestionario,
+  useBloques, useBuscarPreguntas, useCerrarCuestionario, useCuestionario, useCuestionarios,
+  useFaltantes, useReabrirCuestionario, useTiposCuestionario, useValidarCuestionario,
 } from '../hooks/useCuestionarios'
 
 /**
@@ -204,6 +204,40 @@ function Formulario({ id, puedeValidar, onVolver }: {
   const reabrir = useReabrirCuestionario()
 
   const [idBloque, setIdBloque] = useState<number | null>(null)
+  const [buscarBloque, setBuscarBloque] = useState('')
+  const [buscarDebounced, setBuscarDebounced] = useState('')
+
+  useEffect(() => {
+    const t = setTimeout(() => setBuscarDebounced(buscarBloque.trim()), 300)
+    return () => clearTimeout(t)
+  }, [buscarBloque])
+
+  const { data: resultadosBusqueda } = useBuscarPreguntas(
+    buscarDebounced ? (cuestionario?.idTipoCuestionario ?? null) : null,
+    buscarDebounced,
+    0,
+    200,
+  )
+
+  const bloquesConCoincidencia = useMemo(() => {
+    if (!buscarDebounced || !resultadosBusqueda) return null
+    const ids = new Set<number>()
+    for (const p of resultadosBusqueda.contenido) {
+      if (p.idSeccion != null) ids.add(p.idSeccion)
+    }
+    return ids
+  }, [buscarDebounced, resultadosBusqueda])
+
+  const bloquesFiltrados = useMemo(() => {
+    if (!buscarDebounced) return bloques
+    const termino = buscarDebounced.toLowerCase()
+    return bloques.filter((b) => {
+      if (b.nombre.toLowerCase().includes(termino)) return true
+      if (b.titulo && b.titulo.toLowerCase().includes(termino)) return true
+      if (bloquesConCoincidencia?.has(b.id)) return true
+      return false
+    })
+  }, [bloques, buscarDebounced, bloquesConCoincidencia])
 
   useEffect(() => {
     if (idBloque == null && bloques.length > 0) setIdBloque(bloques[0].id)
@@ -301,28 +335,64 @@ function Formulario({ id, puedeValidar, onVolver }: {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Bloques ({bloques.length})</CardTitle>
           </CardHeader>
-          <CardContent className="p-2">
+          <CardContent className="space-y-2 p-2">
+            <div className="relative px-0.5">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="h-8 pl-8 pr-8 text-xs"
+                placeholder="Código, pregunta o bloque"
+                value={buscarBloque}
+                onChange={(e) => setBuscarBloque(e.target.value)}
+              />
+              {buscarBloque && (
+                <button
+                  type="button"
+                  onClick={() => setBuscarBloque('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+            {buscarDebounced && (
+              <p className="px-1 text-[11px] text-muted-foreground">
+                {bloquesFiltrados.length === 0
+                  ? 'Sin resultados'
+                  : `${bloquesFiltrados.length} de ${bloques.length} bloques`}
+              </p>
+            )}
             <ScrollArea className="h-[min(60vh,520px)]">
               <div className="space-y-0.5 pr-2">
-                {bloques.map((b, i) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => setIdBloque(b.id)}
-                    className={cn(
-                      'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors',
-                      b.id === idBloque ? 'bg-accent font-medium' : 'hover:bg-accent/50',
-                    )}
-                  >
-                    <span className="truncate">
-                      <span className="mr-1.5 text-xs text-muted-foreground">{i + 1}.</span>
-                      {b.nombre}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {b.totalVariables}
-                    </span>
-                  </button>
-                ))}
+                {bloquesFiltrados.map((b) => {
+                  const indiceOriginal = bloques.indexOf(b)
+                  const tieneCoincidencia = bloquesConCoincidencia?.has(b.id)
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setIdBloque(b.id)}
+                      className={cn(
+                        'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors',
+                        b.id === idBloque ? 'bg-accent font-medium' : 'hover:bg-accent/50',
+                      )}
+                    >
+                      <span className="truncate">
+                        <span className="mr-1.5 text-xs text-muted-foreground">
+                          {indiceOriginal + 1}.
+                        </span>
+                        {b.nombre}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        {buscarDebounced && tieneCoincidencia && (
+                          <Search className="size-3 text-primary" />
+                        )}
+                        <span className="text-xs text-muted-foreground">
+                          {b.totalVariables}
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
             </ScrollArea>
           </CardContent>

@@ -238,6 +238,7 @@ export function BloqueFormulario({ idCuestionario, idBloque, soloLectura }: Prop
             celdaOrigen={detalles[variable.id]?.celda}
             valorCrudo={detalles[variable.id]?.crudo}
             deshabilitado={soloLectura || !habilitadas.has(variable.id)}
+            usarSelector={bloque.seccion.presentacion === 'SELECTOR'}
             onChange={(valor) => setValores((previos) => ({ ...previos, [variable.id]: valor }))}
           />
         ))}
