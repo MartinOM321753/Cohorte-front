@@ -207,8 +207,8 @@ export function PanelCondicion({
   const completa = izquierda.trim() !== '' && derecha.trim() !== ''
     && siSeCumple.trim() !== '' && siNo.trim() !== ''
 
-  const texto = `si(${izquierda.trim() || '…'} ${comparador} ${derecha.trim() || '…'}, `
-    + `${siSeCumple.trim() || '…'}, ${siNo.trim() || '…'})`
+  const texto = `si(${izquierda.trim() ?? '…'} ${comparador} ${derecha.trim() ?? '…'}, `
+    + `${siSeCumple.trim() ?? '…'}, ${siNo.trim() ?? '…'})`
 
   const comparadoresOfrecidos = comparaOpciones
     ? COMPARADORES.filter((c) => COMPARADORES_DE_OPCIONES.includes(c.simbolo))

@@ -45,7 +45,7 @@ export function useCrearPlantilla() {
       toast.success('Plantilla creada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo crear la plantilla')
+      toast.error(error.response?.data?.message ?? 'No se pudo crear la plantilla')
     },
   })
 }
@@ -59,7 +59,7 @@ export function useGuardarPlantilla(id: number) {
       toast.success('Diseño guardado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo guardar el diseño')
+      toast.error(error.response?.data?.message ?? 'No se pudo guardar el diseño')
     },
   })
 }
@@ -74,7 +74,7 @@ export function useRenombrarPlantilla() {
       toast.success('Plantilla renombrada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo renombrar la plantilla')
+      toast.error(error.response?.data?.message ?? 'No se pudo renombrar la plantilla')
     },
   })
 }
@@ -88,7 +88,7 @@ export function useDuplicarPlantilla() {
       toast.success('Plantilla duplicada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo duplicar la plantilla')
+      toast.error(error.response?.data?.message ?? 'No se pudo duplicar la plantilla')
     },
   })
 }
@@ -102,7 +102,7 @@ export function useTogglePlantilla() {
       toast.success(activa ? 'Plantilla puesta en uso' : 'Plantilla retirada de uso')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo cambiar el estado')
+      toast.error(error.response?.data?.message ?? 'No se pudo cambiar el estado')
     },
   })
 }
@@ -116,7 +116,7 @@ export function useEstablecerPredeterminada() {
       toast.success('Es la plantilla que se ofrecerá primero')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo marcar como predeterminada')
+      toast.error(error.response?.data?.message ?? 'No se pudo marcar como predeterminada')
     },
   })
 }
@@ -130,7 +130,7 @@ export function useEliminarPlantilla() {
       toast.success('Plantilla eliminada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo eliminar la plantilla')
+      toast.error(error.response?.data?.message ?? 'No se pudo eliminar la plantilla')
     },
   })
 }

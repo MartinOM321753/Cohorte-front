@@ -328,9 +328,32 @@ export interface ElementoLista extends ElementoBase {
   estilo?: EstiloTabla
 }
 
+/**
+ * Una gráfica embebida en el reporte.
+ *
+ * <p>El servidor genera el SVG a partir de los datos del participante y del tipo
+ * de gráfica elegido; Chromium (Playwright) lo renderiza nativamente en el PDF.
+ * En el editor se muestra un ejemplo estático con datos de muestra.</p>
+ *
+ * <p>Requiere el motor Playwright; con openhtmltopdf el elemento se omite.</p>
+ */
+export interface ElementoGrafica extends ElementoBase {
+  tipo: 'grafica'
+  /** Qué datos se grafican: misma convención que ElementoDatos. */
+  clave: string
+  /** Tipo de gráfica: barras, lineas, pastel, radar. */
+  tipoGrafica: 'barras' | 'lineas' | 'pastel' | 'radar'
+  /** Qué parámetros mostrar. Vacío = todos. */
+  seleccion?: number[]
+  colorPrimario?: string
+  colorSecundario?: string
+  mostrarLeyenda?: boolean
+  mostrarEjes?: boolean
+}
+
 export type Elemento =
   | ElementoTexto | ElementoImagen | ElementoFigura | ElementoDatos | ElementoIcono
-  | ElementoTabla | ElementoLista
+  | ElementoTabla | ElementoLista | ElementoGrafica
 
 export interface PaginaDiseno {
   id: string
@@ -644,7 +667,7 @@ export function anchosARepartir(cuantas: number): ColumnaPersonalizada[] {
 /** Los anchos de la tabla, resueltos aunque falten o sobren respecto a las columnas. */
 export function anchosDe(tabla: Pick<ElementoTabla, 'columnas' | 'filas'>): number[] {
   const cuantas = cuantasColumnas(tabla)
-  const suma = tabla.columnas.reduce((t, c) => t + (c?.anchoPct || 0), 0)
+  const suma = tabla.columnas.reduce((t, c) => t + (c?.anchoPct ?? 0), 0)
   if (tabla.columnas.length !== cuantas || suma <= 0) {
     return anchosARepartir(cuantas).map((c) => c.anchoPct)
   }
@@ -829,7 +852,7 @@ export function rotuloDeElemento(el: Elemento): string {
       if (!limpio) return 'Texto vacío'
       return limpio.length > 40 ? limpio.slice(0, 40) + '…' : limpio
     }
-    case 'imagen': return el.descripcion?.trim() || 'Imagen'
+    case 'imagen': return el.descripcion?.trim() ?? 'Imagen'
     case 'figura':
       return el.forma === 'linea' ? 'Línea'
            : el.forma === 'elipse' ? 'Elipse' : 'Rectángulo'
@@ -843,5 +866,6 @@ export function rotuloDeElemento(el: Elemento): string {
       const filas = el.filas?.length ?? 0
       return `Tabla ${filas}×${columnas}`
     }
+    case 'grafica': return `Gráfica · ${el.clave}`
   }
 }

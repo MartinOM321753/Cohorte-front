@@ -85,7 +85,7 @@ export function useSubirImagenes() {
     onError: (error: any) => {
       // Aquí solo se llega si falla algo fuera del bucle; los fallos por archivo
       // se recogen arriba sin cortar la tanda.
-      toast.error(error.response?.data?.message || 'No se pudieron subir las imágenes')
+      toast.error(error.response?.data?.message ?? 'No se pudieron subir las imágenes')
     },
   })
 }
@@ -99,7 +99,7 @@ export function useRenombrarImagen() {
       toast.success('Imagen renombrada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo renombrar la imagen')
+      toast.error(error.response?.data?.message ?? 'No se pudo renombrar la imagen')
     },
   })
 }
@@ -115,7 +115,7 @@ export function useEliminarImagen() {
     onError: (error: any) => {
       // El servidor rechaza el borrado si alguna plantilla la usa, y su mensaje
       // trae los nombres. Merece verse entero, no resumido a «no se pudo».
-      toast.error(error.response?.data?.message || 'No se pudo eliminar la imagen')
+      toast.error(error.response?.data?.message ?? 'No se pudo eliminar la imagen')
     },
   })
 }

@@ -59,7 +59,7 @@ function nombreSugerido(rotulo: string, yaUsados: string[]): string {
 
   const base = limpio
     .map((p, i) => (i === 0 ? p.toLowerCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()))
-    .join('') || 'variable'
+    .join('') ?? 'variable'
 
   if (!yaUsados.includes(base)) return base
   let n = 2
@@ -144,7 +144,7 @@ export function EditorFormula({
 
   const cuerpo = useMemo<FormulaReporteRequest>(() => ({
     nombre: nombre.trim(),
-    descripcion: descripcion.trim() || undefined,
+    descripcion: descripcion.trim() ?? undefined,
     expresion,
     variables,
     expresionMinimo: expresionMinimo.trim() || null,
@@ -396,7 +396,7 @@ export function EditorFormula({
                         </Select>
                       ) : (
                         <Badge variant="secondary" className="justify-center w-[110px]">
-                          {v.unidad || 'sin unidad'}
+                          {v.unidad ?? 'sin unidad'}
                         </Badge>
                       )}
 

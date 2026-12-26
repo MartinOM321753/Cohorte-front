@@ -543,6 +543,7 @@ function rotuloDe(elemento: Elemento): string {
     // Del mapa compartido y no de una cadena de condiciones: la que había solo
     // conocía tres formas, así que a un rombo lo llamaba «Línea».
     case 'figura': return ROTULOS_FORMA[elemento.forma] ?? 'Figura'
+    case 'grafica': return 'Gráfica'
   }
 }
 

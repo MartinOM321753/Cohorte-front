@@ -60,7 +60,7 @@ export function useCrearFormula() {
       avisarDeLasAdvertencias(formula.advertencias)
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No fue posible crear la fórmula')
+      toast.error(error.response?.data?.message ?? 'No fue posible crear la fórmula')
     },
   })
 }
@@ -76,7 +76,7 @@ export function useGuardarFormula() {
       avisarDeLasAdvertencias(formula.advertencias)
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No fue posible guardar la fórmula')
+      toast.error(error.response?.data?.message ?? 'No fue posible guardar la fórmula')
     },
   })
 }
@@ -90,7 +90,7 @@ export function useToggleFormula() {
       toast.success(activa ? 'Fórmula puesta en uso' : 'Fórmula retirada de uso')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No fue posible cambiar el estado')
+      toast.error(error.response?.data?.message ?? 'No fue posible cambiar el estado')
     },
   })
 }
@@ -104,7 +104,7 @@ export function useEliminarFormula() {
       toast.success('Fórmula eliminada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No fue posible eliminar la fórmula')
+      toast.error(error.response?.data?.message ?? 'No fue posible eliminar la fórmula')
     },
   })
 }
@@ -127,7 +127,7 @@ export function useProbarFormula() {
     mutationFn: ({ uuid, body }: { uuid: string; body: FormulaReporteRequest }) =>
       probarFormula(uuid, body),
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No fue posible probar la fórmula')
+      toast.error(error.response?.data?.message ?? 'No fue posible probar la fórmula')
     },
   })
 }
