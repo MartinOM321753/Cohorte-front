@@ -149,7 +149,7 @@ export function PanelCaja({
       subtitulo={
         [caja.codigoRefrigerador, caja.numeroPiso ? `Piso ${caja.numeroPiso}` : null]
           .filter(Boolean)
-          .join(' · ') || undefined
+          .join(' · ') ?? undefined
       }
       ocupacion={{
         etiqueta: 'Posiciones ocupadas',

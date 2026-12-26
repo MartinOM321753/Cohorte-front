@@ -95,14 +95,14 @@ export function CajaFormModal({ open, onOpenChange, caja }: CajaFormModalProps) 
           codigoCaja: source.codigoCaja,
           filas: source.filas,
           columnas: source.columnas,
-          color: source.color || '',
-          observaciones: source.observaciones || '',
+          color: source.color ?? '',
+          observaciones: source.observaciones ?? '',
           idPosicionPiso: source.idPosicionPiso ?? undefined,
           ordenLlenado: source.ordenLlenado ?? 'FRENTE_ATRAS',
           idTipoMuestraRecomendado: source.idTipoMuestraRecomendado ?? undefined,
         })
         // Populate the location label from the rich string the backend sends
-        setUbicacionLabel(source.ubicacionPiso || '')
+        setUbicacionLabel(source.ubicacionPiso ?? '')
       } else {
         reset(DEFAULT_VALUES)
         setUbicacionLabel('')
@@ -135,7 +135,7 @@ export function CajaFormModal({ open, onOpenChange, caja }: CajaFormModalProps) 
       const { idPosicionPiso, ordenLlenado, ...rest } = data
       const payload = {
         ...rest,
-        codigoCaja: rest.codigoCaja || '',
+        codigoCaja: rest.codigoCaja ?? '',
         color: rest.color ?? '',
         observaciones: rest.observaciones ?? '',
         ordenLlenado,
@@ -282,7 +282,7 @@ export function CajaFormModal({ open, onOpenChange, caja }: CajaFormModalProps) 
                     />
 
                     <span className="text-sm font-mono text-muted-foreground">
-                      {field.value || '—'}
+                      {field.value ?? '—'}
                     </span>
 
                     {field.value && (
@@ -527,7 +527,7 @@ export function CajaFormModal({ open, onOpenChange, caja }: CajaFormModalProps) 
                           setPosicionError('')
                           const source = freshCaja ?? caja
                           setValue('idPosicionPiso', source?.idPosicionPiso ?? undefined)
-                          setUbicacionLabel(source?.ubicacionPiso || '')
+                          setUbicacionLabel(source?.ubicacionPiso ?? '')
                         }}
                       >
                         ← Cancelar cambio de posición

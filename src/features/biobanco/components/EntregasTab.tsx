@@ -20,7 +20,7 @@ import {
 type Modo = 'devolver' | 'consumir' | 'cancelar'
 
 export function EntregasTab() {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const puedeDevolver = useAuthStore((s) => s.hasPermiso('ENTREGAS_DEVOLVER'))
   const puedeConsumir = useAuthStore((s) => s.hasPermiso('ENTREGAS_CONSUMIR'))
   const puedeCancelar = useAuthStore((s) => s.hasPermiso('ENTREGAS_CANCELAR'))
@@ -43,9 +43,9 @@ export function EntregasTab() {
     const { entrega, modo } = target
     try {
       if (modo === 'devolver') {
-        await devolver.mutateAsync({ idEntrega: entrega.id, data: { uuidCierra: userUuid, observaciones: texto.trim() || undefined } })
+        await devolver.mutateAsync({ idEntrega: entrega.id, data: { uuidCierra: userUuid, observaciones: texto.trim() ?? undefined } })
       } else if (modo === 'consumir') {
-        await consumir.mutateAsync({ idEntrega: entrega.id, data: { uuidCierra: userUuid, observaciones: texto.trim() || undefined } })
+        await consumir.mutateAsync({ idEntrega: entrega.id, data: { uuidCierra: userUuid, observaciones: texto.trim() ?? undefined } })
       } else {
         if (!texto.trim()) { toast.error('Indique el motivo de la cancelación.'); return }
         await cancelar.mutateAsync({ idEntrega: entrega.id, data: { uuidUsuario: userUuid, motivo: texto.trim() } })

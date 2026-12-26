@@ -264,7 +264,7 @@ export function LlenadoEstudioMuestraForm({ muestra, onSuccess }: Props) {
       idTipoEstudioMuestra: idTipo,
       usuarioRealizaUUID: user.uuid,
       fechaEstudio,
-      observaciones: observaciones || undefined,
+      observaciones: observaciones ?? undefined,
       cantidadConsumida: consumo,
       unidadConsumida,
       resultados: buildPayload(),

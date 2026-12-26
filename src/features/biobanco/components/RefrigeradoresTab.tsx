@@ -135,11 +135,11 @@ export function RefrigeradoresTab() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="font-medium">Marca:</span>
-                    <p className="text-muted-foreground">{refrigerador.marca || 'N/A'}</p>
+                    <p className="text-muted-foreground">{refrigerador.marca ?? 'N/A'}</p>
                   </div>
                   <div>
                     <span className="font-medium">Modelo:</span>
-                    <p className="text-muted-foreground">{refrigerador.modelo || 'N/A'}</p>
+                    <p className="text-muted-foreground">{refrigerador.modelo ?? 'N/A'}</p>
                   </div>
                 </div>
 

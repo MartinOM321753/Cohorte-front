@@ -7,6 +7,7 @@ import { CargaMasivaMuestrasTab } from '../components/CargaMasivaMuestrasTab'
 import { PrestamosTab } from '../components/PrestamosTab'
 import { ColaboradoresTab } from '../components/ColaboradoresTab'
 import { EntregasTab } from '../components/EntregasTab'
+import { EntregaRapidaTab } from '../components/EntregaRapidaTab'
 import { ProtocolosTab } from '../components/ProtocolosTab'
 import { ProcesarTab } from '../components/ProcesarTab'
 import { TipoEstudioMuestraAdminTab } from '../components/TipoEstudioMuestraAdminTab'
@@ -18,6 +19,7 @@ const sectionOrder: Array<{ path: string; permiso: string }> = [
   { path: 'refrigeradores', permiso: 'REFRIGERADORES_ACCEDER' },
   { path: 'cajas', permiso: 'CAJAS_ACCEDER' },
   { path: 'prestamos', permiso: 'TRASLADOS_ACCEDER' },
+  { path: 'entrega-rapida', permiso: 'ENTREGAS_ACCEDER' },
   { path: 'entregas', permiso: 'ENTREGAS_ACCEDER' },
   { path: 'protocolos', permiso: 'PROTOCOLOS_ACCEDER' },
   { path: 'captura-rapida', permiso: 'ESTUDIOS_MUESTRA_ACCEDER' },
@@ -41,6 +43,7 @@ export default function BiobancoPage() {
       <Route path="refrigeradores" element={<RefrigeradoresExplorerPage />} />
       <Route path="cajas" element={<CajasTab />} />
       <Route path="prestamos" element={<PrestamosTab />} />
+      <Route path="entrega-rapida" element={<EntregaRapidaTab />} />
       <Route path="entregas" element={<EntregasTab />} />
       <Route path="protocolos" element={<ProtocolosTab />} />
       <Route path="captura-rapida" element={<CapturaRapidaTab />} />

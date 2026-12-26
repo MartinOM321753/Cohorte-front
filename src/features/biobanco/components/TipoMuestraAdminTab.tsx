@@ -147,7 +147,7 @@ function TuboForm({ initial, onSave, onCancel, loading }: TuboFormProps) {
   // Volumen individual por slot. Arranca de la config guardada; si no hay, de
   // tantas copias del volumen general como alícuotas tenga el tubo.
   const [volumenesSlots, setVolumenesSlots] = useState<string[]>(() => {
-    const n = parseInt(String(initial?.numeroAlicuotas ?? '0')) || 0
+    const n = parseInt(String(initial?.numeroAlicuotas ?? '0')) ?? 0
     const general = initial?.volumenAlicuota != null ? String(initial.volumenAlicuota) : ''
     if (initial?.volumenesAlicuota && initial.volumenesAlicuota.length > 0) {
       return initial.volumenesAlicuota.map((v) => (v != null ? String(v) : general))
@@ -162,7 +162,7 @@ function TuboForm({ initial, onSave, onCancel, loading }: TuboFormProps) {
   const [generacionAutomatica, setGeneracionAutomatica] = useState(initial?.generacionAutomatica !== false)
   const [permiteParcial, setPermiteParcial] = useState(initial?.permiteAlicuotaParcial !== false)
 
-  const nAlicuotas = parseInt(numAlicuotas) || 0
+  const nAlicuotas = parseInt(numAlicuotas) ?? 0
   const alicuota = nAlicuotas > 0
   // Un tubo que alicuota tiene que decir de cuanto y en que unidad: la unidad
   // del tubo es la que se le impone a la muestra padre al registrarla, y sin
@@ -174,7 +174,7 @@ function TuboForm({ initial, onSave, onCancel, loading }: TuboFormProps) {
   // huecos nacen con el volumen general y recortar no toca los de más arriba.
   function cambiarNumAlicuotas(valor: string) {
     setNumAlicuotas(valor)
-    const n = parseInt(valor) || 0
+    const n = parseInt(valor) ?? 0
     setVolumenesSlots((prev) => {
       const arr = [...prev]
       if (n > arr.length) while (arr.length < n) arr.push(volumen)
@@ -274,14 +274,14 @@ function TuboForm({ initial, onSave, onCancel, loading }: TuboFormProps) {
                   step="0.01"
                   value={volumenesSlots[i] ?? ''}
                   onChange={(e) => cambiarSlot(i, e.target.value)}
-                  placeholder={volumen || '0.5'}
+                  placeholder={volumen ?? '0.5'}
                   className="h-8 text-xs"
                 />
               </div>
             ))}
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Cada casilla vacía toma el volumen general ({volumen || '—'} {unidad}). Al generar, cada
+            Cada casilla vacía toma el volumen general ({volumen ?? '—'} {unidad}). Al generar, cada
             alícuota nace con su volumen; una parcial puede bajar de ahí, nunca pasarse.
           </p>
         </div>
@@ -300,7 +300,7 @@ function TuboForm({ initial, onSave, onCancel, loading }: TuboFormProps) {
                 !destino && 'text-muted-foreground',
               )}
             >
-              <span className="truncate">{destino || 'Seleccione la institución destino…'}</span>
+              <span className="truncate">{destino ?? 'Seleccione la institución destino…'}</span>
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           </PopoverTrigger>

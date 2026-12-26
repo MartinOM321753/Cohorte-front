@@ -102,7 +102,7 @@ export function CargaMasivaMuestrasTab() {
       setAsignaciones(init)
       setPaso('asignar')
     } catch (e: any) {
-      toast.error(e.response?.data?.message || 'Error al leer las hojas del archivo')
+      toast.error(e.response?.data?.message ?? 'Error al leer las hojas del archivo')
     } finally { setCargando(null) }
   }
 
@@ -151,7 +151,7 @@ export function CargaMasivaMuestrasTab() {
       setResultado(r)
       setPaso('resultado')
     } catch (e: any) {
-      toast.error(e.response?.data?.message || 'Error al previsualizar')
+      toast.error(e.response?.data?.message ?? 'Error al previsualizar')
     } finally { setCargando(null) }
   }
 
@@ -173,7 +173,7 @@ export function CargaMasivaMuestrasTab() {
         toast.success(`Carga confirmada: ${r.alicuotas} alícuota(s) en ${r.lotes} lote(s)`)
       }
     } catch (e: any) {
-      toast.error(e.response?.data?.message || 'Error al confirmar la carga')
+      toast.error(e.response?.data?.message ?? 'Error al confirmar la carga')
     } finally { setCargando(null) }
   }
 

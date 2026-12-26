@@ -69,15 +69,15 @@ export function ColaboradorFormModal({ open, onOpenChange, colaborador }: Colabo
       ...form,
       nombre: form.nombre.trim(),
       apellidoPaterno: form.apellidoPaterno.trim(),
-      segundoNombre: form.segundoNombre?.trim() || undefined,
-      apellidoMaterno: form.apellidoMaterno?.trim() || undefined,
-      fechaNacimiento: form.fechaNacimiento || undefined,
-      sexo: form.sexo || undefined,
-      telefono: form.telefono?.trim() || undefined,
-      curp: form.curp?.trim() || undefined,
-      email: form.email?.trim() || undefined,
-      cargo: form.cargo?.trim() || undefined,
-      adscripcion: form.adscripcion?.trim() || undefined,
+      segundoNombre: form.segundoNombre?.trim() ?? undefined,
+      apellidoMaterno: form.apellidoMaterno?.trim() ?? undefined,
+      fechaNacimiento: form.fechaNacimiento ?? undefined,
+      sexo: form.sexo ?? undefined,
+      telefono: form.telefono?.trim() ?? undefined,
+      curp: form.curp?.trim() ?? undefined,
+      email: form.email?.trim() ?? undefined,
+      cargo: form.cargo?.trim() ?? undefined,
+      adscripcion: form.adscripcion?.trim() ?? undefined,
     }
     try {
       if (esEdicion) await actualizar.mutateAsync({ id: colaborador!.id, data: payload })
@@ -117,7 +117,7 @@ export function ColaboradorFormModal({ open, onOpenChange, colaborador }: Colabo
               onChange={(e) => set('apellidoMaterno', e.target.value)} />
           </Campo>
           <Campo label="Sexo">
-            <Select value={form.sexo || undefined} onValueChange={(v) => set('sexo', v)} disabled={submitting}>
+            <Select value={form.sexo ?? undefined} onValueChange={(v) => set('sexo', v)} disabled={submitting}>
               <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="M">Masculino</SelectItem>

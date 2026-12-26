@@ -91,7 +91,7 @@ export function PisosFormModal({ open, onOpenChange, refrigerador }: PisosFormMo
   const createPisosMutation = useCreatePisos()
   const updatePisoMutation = useUpdatePiso()
   const deletePisoMutation = useDeletePiso()
-  const { data: currentPisos, isLoading: isLoadingPisos } = useGetPisosByRefrigerador(refrigerador?.id || 0)
+  const { data: currentPisos, isLoading: isLoadingPisos } = useGetPisosByRefrigerador(refrigerador?.id ?? 0)
 
   useEffect(() => {
     if (currentPisos && Array.isArray(currentPisos)) {
@@ -118,7 +118,7 @@ export function PisosFormModal({ open, onOpenChange, refrigerador }: PisosFormMo
       await createPisosMutation.mutateAsync({
         idRefrigerador: refrigerador.id,
         pisos: data.pisos.map(piso => ({
-          numeroPiso: piso.numeroPiso || '',
+          numeroPiso: piso.numeroPiso ?? '',
           filas: piso.filas,
           columnas: piso.columnas,
           altura: piso.altura,
@@ -136,7 +136,7 @@ export function PisosFormModal({ open, onOpenChange, refrigerador }: PisosFormMo
       numeroPiso: piso.numeroPiso,
       filas: piso.filas,
       columnas: piso.columnas,
-      altura: typeof piso.altura === 'number' ? piso.altura : parseInt(piso.altura || '1', 10),
+      altura: typeof piso.altura === 'number' ? piso.altura : parseInt(piso.altura ?? '1', 10),
       activo: piso.activo,
     })
   }
@@ -281,7 +281,7 @@ export function PisosFormModal({ open, onOpenChange, refrigerador }: PisosFormMo
                         <TableCell className="text-center">{piso.filas}</TableCell>
                         <TableCell className="text-center">{piso.columnas}</TableCell>
                         <TableCell className="text-center">
-                          {typeof piso.altura === 'number' ? piso.altura : parseInt(piso.altura || '1', 10)}
+                          {typeof piso.altura === 'number' ? piso.altura : parseInt(piso.altura ?? '1', 10)}
                         </TableCell>
                         <TableCell className="text-center font-semibold text-primary">
                           {getTotalPosiciones(piso)}
@@ -420,7 +420,7 @@ export function PisosFormModal({ open, onOpenChange, refrigerador }: PisosFormMo
                   </div>
                   {(() => {
                     const piso = control._getWatch(`pisos.${index}`)
-                    const alturaNum = parseInt(piso.altura || '0', 10)
+                    const alturaNum = parseInt(piso.altura ?? '0', 10)
                     const total = piso.filas && piso.columnas && alturaNum ? piso.filas * piso.columnas * alturaNum : 0
                     return (
                       <p className="text-sm text-muted-foreground">

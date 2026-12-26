@@ -93,7 +93,7 @@ export async function deleteRefrigerador(id: number) {
 export async function getPisosByRefrigerador(idRefrigerador: number) {
   try {
     const response = await api.get<ApiResponse<any[]>>(`/almacenamiento/refrigeradores/${idRefrigerador}/pisos`)
-    return response.data.data || []
+    return response.data.data ?? []
   } catch (error: any) {
     // Si la API retorna 404 o error, retornar array vacío en lugar de lanzar error
     if (error.response?.status === 404) {

@@ -53,9 +53,9 @@ export function PosicionPisoSelectorModal({
     }
 
     return {
-      alturas: [...alturaSet].sort(),
-      filas: [...filaSet].sort(),
-      columnas: [...columnaSet].sort(),
+      alturas: [...alturaSet].sort((a, b) => a.localeCompare(b)),
+      filas: [...filaSet].sort((a, b) => a.localeCompare(b)),
+      columnas: [...columnaSet].sort((a, b) => a.localeCompare(b)),
       posicionMap: map,
     }
   }, [posiciones])

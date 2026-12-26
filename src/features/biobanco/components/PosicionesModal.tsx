@@ -24,7 +24,7 @@ interface PosicionesModalProps {
 export function PosicionesModal({ open, onOpenChange, caja }: PosicionesModalProps) {
   const [selectedPosicion, setSelectedPosicion] = useState<any>(null)
 
-  const { data: posiciones, isLoading } = useGetPosicionesByCaja(caja?.id || 0)
+  const { data: posiciones, isLoading } = useGetPosicionesByCaja(caja?.id ?? 0)
   const { data: muestras = [] } = useGetMuestras()
 
   // Busca la muestra completa (con paciente, fecha, etc.) para la posición seleccionada

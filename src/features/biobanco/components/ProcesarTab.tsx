@@ -129,7 +129,7 @@ export function ProcesarTab() {
           accion: d.accion,
           volumen: vol != null && Number.isFinite(vol) ? vol : undefined,
           planVolumenes: d.planVolumenes,
-          observaciones: d.observaciones.trim() || undefined,
+          observaciones: d.observaciones.trim() ?? undefined,
           transferirAutorizado: d.accion === 'TRANSFERIR' ? d.transferirAutorizado : undefined,
           idInstitucionDestino: d.accion === 'TRANSFERIR' && d.idInstitucionDestinoOverride != null
             ? d.idInstitucionDestinoOverride : undefined,
@@ -518,7 +518,7 @@ function ResultadoView({ resultado, onNuevo }: { resultado: ProcesarResultado; o
       setUbicados((prev) => new Set(prev).add(ubicarTuboId))
       toast.success('Tubo ubicado')
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Error al ubicar el tubo')
+      toast.error(err?.response?.data?.message ?? 'Error al ubicar el tubo')
     }
     setUbicarTuboId(null)
   }

@@ -119,7 +119,7 @@ export function MuestraFormModal({ open, onOpenChange, muestra }: MuestraFormMod
     fechaRecoleccion: ultimoMomentoValido(horarioActivo),
     observaciones: '',
     pacienteUUID: '',
-    usuarioRecolectaUUID: user?.uuid || '',
+    usuarioRecolectaUUID: user?.uuid ?? '',
     idPosicionCaja: 0,
   })
 
@@ -136,7 +136,7 @@ export function MuestraFormModal({ open, onOpenChange, muestra }: MuestraFormMod
         valor: freshMuestra.valor,
         unidad: freshMuestra.unidad,
         fechaRecoleccion: toLocalDateTimeInput(new Date(freshMuestra.fechaRecoleccion)),
-        observaciones: freshMuestra.observaciones || '',
+        observaciones: freshMuestra.observaciones ?? '',
         pacienteUUID: freshMuestra.paciente.uuid,
         usuarioRecolectaUUID: freshMuestra.usuarioRecolecta.uuid,
         idPosicionCaja: u?.idPosicionCaja ?? 0,
@@ -155,7 +155,7 @@ export function MuestraFormModal({ open, onOpenChange, muestra }: MuestraFormMod
         valor: muestra.valor,
         unidad: muestra.unidad,
         fechaRecoleccion: toLocalDateTimeInput(new Date(muestra.fechaRecoleccion)),
-        observaciones: muestra.observaciones || '',
+        observaciones: muestra.observaciones ?? '',
         pacienteUUID: muestra.paciente.uuid,
         usuarioRecolectaUUID: muestra.usuarioRecolecta.uuid,
         idPosicionCaja: u?.idPosicionCaja ?? 0,
@@ -212,7 +212,7 @@ export function MuestraFormModal({ open, onOpenChange, muestra }: MuestraFormMod
           unidad: data.unidad,
           fechaRecoleccion: data.fechaRecoleccion,
           observaciones: data.observaciones,
-          idPosicionCaja: isPrestada ? undefined : (data.idPosicionCaja || undefined),
+          idPosicionCaja: isPrestada ? undefined : (data.idPosicionCaja ?? undefined),
           pacienteUUID: data.pacienteUUID,
           usuarioRecolectaUUID: data.usuarioRecolectaUUID,
         }
@@ -222,7 +222,7 @@ export function MuestraFormModal({ open, onOpenChange, muestra }: MuestraFormMod
         // espera que se omita, o intentará buscar la posición con id 0.
         const payload = {
           ...data,
-          idPosicionCaja: data.idPosicionCaja || undefined,
+          idPosicionCaja: data.idPosicionCaja ?? undefined,
           idTipoMuestra: selectedTipoId!,
           idTuboMuestra: selectedTuboId!,
           generarAlicuotas: generarAlicuotas ?? undefined,

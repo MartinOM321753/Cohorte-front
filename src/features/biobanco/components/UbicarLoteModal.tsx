@@ -369,7 +369,7 @@ export function UbicarLoteModal({ open, onOpenChange, muestra }: Props) {
           >
             {ubicarMutation.isPending
               ? 'Ubicando…'
-              : `Ubicar ${asignaciones.length || ''} alícuota${asignaciones.length === 1 ? '' : 's'}`}
+              : `Ubicar ${asignaciones.length ?? ''} alícuota${asignaciones.length === 1 ? '' : 's'}`}
           </Button>
         </DialogFooter>
       </DialogContent>

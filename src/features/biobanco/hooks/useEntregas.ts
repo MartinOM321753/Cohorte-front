@@ -51,7 +51,7 @@ export function useCreateColaborador() {
       toast.success('Colaborador registrado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al registrar el colaborador')
+      toast.error(error.response?.data?.message ?? 'Error al registrar el colaborador')
     },
   })
 }
@@ -66,7 +66,7 @@ export function useUpdateColaborador() {
       toast.success('Colaborador actualizado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el colaborador')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el colaborador')
     },
   })
 }
@@ -81,7 +81,7 @@ export function useSetColaboradorActivo() {
       toast.success(data.activo ? 'Colaborador activado' : 'Colaborador desactivado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar el estado')
+      toast.error(error.response?.data?.message ?? 'Error al cambiar el estado')
     },
   })
 }
@@ -141,7 +141,7 @@ export function useEntregarMuestras() {
       toast.success(count > 1 ? `Entrega registrada: ${count} muestras` : 'Entrega registrada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al registrar la entrega')
+      toast.error(error.response?.data?.message ?? 'Error al registrar la entrega')
     },
   })
 }
@@ -156,7 +156,7 @@ export function useDevolverEntrega() {
       toast.success('Devolución registrada. La muestra regresó al biobanco.')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al registrar la devolución')
+      toast.error(error.response?.data?.message ?? 'Error al registrar la devolución')
     },
   })
 }
@@ -172,7 +172,7 @@ export function useConsumirEntrega() {
         { duration: 6000 })
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al marcar como consumida')
+      toast.error(error.response?.data?.message ?? 'Error al marcar como consumida')
     },
   })
 }
@@ -187,7 +187,7 @@ export function useCancelarEntrega() {
       toast.success('Entrega cancelada. La muestra regresó al biobanco.')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al cancelar la entrega')
+      toast.error(error.response?.data?.message ?? 'Error al cancelar la entrega')
     },
   })
 }

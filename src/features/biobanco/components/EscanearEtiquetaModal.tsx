@@ -119,7 +119,7 @@ export function EscanearEtiquetaModal({
         // La trasera es la que se usa con un tubo en la mano; el nombre es la
         // única pista portable para reconocerla.
         const trasera = dispositivos.find((d) => /back|rear|trasera|environment/i.test(d.label))
-        setCamaraId((previa) => previa || trasera?.deviceId || dispositivos[0]?.deviceId || '')
+        setCamaraId((previa) => previa ?? trasera?.deviceId ?? dispositivos[0]?.deviceId ?? '')
       } catch (e) {
         if (cancelado) return
         const err = e as DOMException
