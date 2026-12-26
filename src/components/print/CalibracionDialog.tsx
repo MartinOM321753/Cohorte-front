@@ -240,7 +240,7 @@ export function CalibracionDialog({
                 vernierListo &&
                 onAplicarVernier({
                   pasoHorizontalMm: pasoNum,
-                  ajusteXMm: (config.ajusteXMm || 0) + corrimientoNum,
+                  ajusteXMm: (config.ajusteXMm ?? 0) + corrimientoNum,
                 })
               }
             >
@@ -384,11 +384,11 @@ export function CalibracionDialog({
                   </dd>
                   <dt className="text-muted-foreground">Ajuste X</dt>
                   <dd>
-                    {(config.ajusteXMm || 0).toFixed(2)} → {resultado.ajusteXMm.toFixed(2)} mm
+                    {(config.ajusteXMm ?? 0).toFixed(2)} → {resultado.ajusteXMm.toFixed(2)} mm
                   </dd>
                   <dt className="text-muted-foreground">Ajuste Y</dt>
                   <dd>
-                    {(config.ajusteYMm || 0).toFixed(2)} → {resultado.ajusteYMm.toFixed(2)} mm
+                    {(config.ajusteYMm ?? 0).toFixed(2)} → {resultado.ajusteYMm.toFixed(2)} mm
                   </dd>
                 </dl>
               </div>

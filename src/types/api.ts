@@ -267,6 +267,7 @@ export interface CitaResumen {
   /** Sede que agendó; puede no ser la del usuario. */
   institucionUuid?: string | null
   institucionNombre?: string | null
+  fase?: FaseResumen | null
 }
 
 export interface CitaRequestDTO {

@@ -43,6 +43,7 @@ const ReportesPage     = lazy(() => import('@/features/reportes/pages/ReportesPa
 const EnvioReportesPage = lazy(() => import('@/features/envio-reportes/pages/EnvioReportesPage'))
 const AnalisisPage     = lazy(() => import('@/features/analisis/pages/AnalisisPage'))
 const DocumentosPublicosPage = lazy(() => import('@/features/documentos-publicos/pages/DocumentosPublicosPage'))
+const WhatsAppBotPage  = lazy(() => import('@/features/whatsapp-bot/pages/WhatsAppBotPage'))
 const UnauthorizedPage = lazy(() => import('@/features/errors/pages/UnauthorizedPage'))
 const NotFoundPage     = lazy(() => import('@/features/errors/pages/NotFoundPage'))
 
@@ -250,12 +251,14 @@ export function AppRouter() {
             }
           />
           <Route
-            path="/catalogos"
+            path="/configuracion/catalogos"
             element={
-              <ProtectedRoute requiredPermiso={permisosFor('catalogos')}>
-                <Suspense fallback={<LoadingFallback />}>
-                  <CatalogosPage />
-                </Suspense>
+              <ProtectedRoute requiredPermiso={permisosFor('configuracion')}>
+                <ProtectedRoute requiredPermiso={permisosFor('catalogos')}>
+                  <Suspense fallback={<LoadingFallback />}>
+                    <CatalogosPage />
+                  </Suspense>
+                </ProtectedRoute>
               </ProtectedRoute>
             }
           />
@@ -370,22 +373,26 @@ export function AppRouter() {
             }
           />
           <Route
-            path="/fases"
+            path="/configuracion/fases"
             element={
-              <ProtectedRoute requiredPermiso={permisosFor('fases')}>
-                <Suspense fallback={<LoadingFallback />}>
-                  <FasesPage />
-                </Suspense>
+              <ProtectedRoute requiredPermiso={permisosFor('configuracion')}>
+                <ProtectedRoute requiredPermiso={permisosFor('fases')}>
+                  <Suspense fallback={<LoadingFallback />}>
+                    <FasesPage />
+                  </Suspense>
+                </ProtectedRoute>
               </ProtectedRoute>
             }
           />
           <Route
-            path="/fases/importar-historico"
+            path="/configuracion/importar-historico"
             element={
-              <ProtectedRoute requiredPermiso={permisosFor('importarHistorico')}>
-                <Suspense fallback={<LoadingFallback />}>
-                  <ImportarHistoricoPage />
-                </Suspense>
+              <ProtectedRoute requiredPermiso={permisosFor('configuracion')}>
+                <ProtectedRoute requiredPermiso={permisosFor('importarHistorico')}>
+                  <Suspense fallback={<LoadingFallback />}>
+                    <ImportarHistoricoPage />
+                  </Suspense>
+                </ProtectedRoute>
               </ProtectedRoute>
             }
           />
@@ -407,24 +414,37 @@ export function AppRouter() {
               </ProtectedRoute>
             }
           />
-          <Route path="/bitacora" element={<Navigate to="/bitacora/accesos" replace />} />
           <Route
-            path="/bitacora/accesos"
+            path="/whatsapp-bot"
             element={
-              <ProtectedRoute requiredPermiso={permisosFor('bitacoraAccesos')}>
+              <ProtectedRoute requiredPermiso={permisosFor('whatsappBot')}>
                 <Suspense fallback={<LoadingFallback />}>
-                  <BitacoraAccesosPage />
+                  <WhatsAppBotPage />
                 </Suspense>
               </ProtectedRoute>
             }
           />
           <Route
-            path="/bitacora/acciones"
+            path="/configuracion/bitacora/accesos"
             element={
-              <ProtectedRoute requiredPermiso={permisosFor('bitacoraAcciones')}>
-                <Suspense fallback={<LoadingFallback />}>
-                  <BitacoraAccionesPage />
-                </Suspense>
+              <ProtectedRoute requiredPermiso={permisosFor('configuracion')}>
+                <ProtectedRoute requiredPermiso={permisosFor('bitacoraAccesos')}>
+                  <Suspense fallback={<LoadingFallback />}>
+                    <BitacoraAccesosPage />
+                  </Suspense>
+                </ProtectedRoute>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/configuracion/bitacora/acciones"
+            element={
+              <ProtectedRoute requiredPermiso={permisosFor('configuracion')}>
+                <ProtectedRoute requiredPermiso={permisosFor('bitacoraAcciones')}>
+                  <Suspense fallback={<LoadingFallback />}>
+                    <BitacoraAccionesPage />
+                  </Suspense>
+                </ProtectedRoute>
               </ProtectedRoute>
             }
           />

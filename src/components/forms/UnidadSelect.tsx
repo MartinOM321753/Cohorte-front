@@ -70,7 +70,7 @@ export function UnidadSelect({
           setNewNombre('')
         },
         onError: (err: any) => {
-          const msg = err?.response?.data?.message || 'Error al crear la unidad'
+          const msg = err?.response?.data?.message ?? 'Error al crear la unidad'
           setNewError(msg)
         },
       }

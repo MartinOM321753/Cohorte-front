@@ -70,8 +70,8 @@ const initialState = {
 
 function parseInstitucion(raw: any): InstitucionResumen | null {
   if (!raw || typeof raw !== 'object') return null
-  const uuid = raw.uuid || ''
-  const nombre = raw.nombre || ''
+  const uuid = raw.uuid ?? ''
+  const nombre = raw.nombre ?? ''
   if (!uuid && !nombre) return null
   const id = typeof raw.id === 'number' ? raw.id : undefined
   return { id, uuid, nombre }
@@ -122,7 +122,7 @@ export const useAuthStore = create<AuthState>()(
       queryClient.clear()
 
       set({
-        user: { ...user, rol: normalizedRole || roles[0] || '' },
+        user: { ...user, rol: normalizedRole ?? roles[0] ?? '' },
         isAuthenticated: true,
         isLoading: false,
         mustChangePassword,
@@ -195,8 +195,8 @@ export const useAuthStore = create<AuthState>()(
           : ''
 
         const user: UserData = {
-          uuid: dto?.uuid || '',
-          username: dto?.username || '',
+          uuid: dto?.uuid ?? '',
+          username: dto?.username ?? '',
           nombreCompleto,
           rol: rolNombre,
           institucion: parseInstitucion(dto?.institucion),

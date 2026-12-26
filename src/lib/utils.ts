@@ -43,7 +43,7 @@ export function getFullName(persona: Persona | null | undefined): string {
 export function getInitials(persona: Persona | null | undefined): string {
   if (!persona) return 'US'
   const { nombre, apellidoPaterno } = persona
-  return `${nombre?.charAt(0) || ''}${apellidoPaterno?.charAt(0) || ''}`.toUpperCase()
+  return `${nombre?.charAt(0) ?? ''}${apellidoPaterno?.charAt(0) ?? ''}`.toUpperCase()
 }
 
 /**
