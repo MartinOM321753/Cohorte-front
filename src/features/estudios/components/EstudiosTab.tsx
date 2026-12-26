@@ -39,7 +39,7 @@ function defaultValues(horario?: HorarioActivoMinimo | null): EstudioMedicoFormD
 }
 
 export function EstudiosTab() {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const puedeCrear = useAuthStore((s) => s.hasPermiso('ESTUDIOS_CREAR'))
   const isAdmin   = useAuthStore((s) => s.hasPermiso('ESTUDIOS_ELIMINAR'))
   const canUploadEstudio = useAuthStore((s) => s.hasPermiso('DOCUMENTOS_SUBIR'))
@@ -64,7 +64,7 @@ export function EstudiosTab() {
   const { data: tiposEstudio, isLoading: isLoadingTipos } = useGetTiposEstudio()
   const createMutation = useCreateEstudio()
 
-  const tiposActivos = useMemo(() => (tiposEstudio || []).filter((t) => t.activo), [tiposEstudio])
+  const tiposActivos = useMemo(() => (tiposEstudio ?? []).filter((t) => t.activo), [tiposEstudio])
 
   const {
     register,
@@ -94,7 +94,7 @@ export function EstudiosTab() {
       usuarioRealizaUUID: userUuid.trim(),
       idTipoEstudio: Number(data.idTipoEstudio),
       fechaEstudio: data.fechaEstudio,
-      observaciones: data.observaciones?.trim() || undefined,
+      observaciones: data.observaciones?.trim() ?? undefined,
       resultados: [],
     }
 
@@ -114,7 +114,7 @@ export function EstudiosTab() {
             <div className="text-xs text-muted-foreground">Listado de estudios médicos en el sistema.</div>
           </div>
           <Badge variant="secondary" className="font-mono">
-            {(estudios || []).length}
+            {(estudios ?? []).length}
           </Badge>
         </div>
 
@@ -140,9 +140,9 @@ export function EstudiosTab() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(estudios || []).map((e: EstudioListDTO) => (
+                {(estudios ?? []).map((e: EstudioListDTO) => (
                   <TableRow key={e.id}>
-                    <TableCell className="font-mono">{String(e.fechaEstudio || '').slice(0, 16).replace('T', ' ')}</TableCell>
+                    <TableCell className="font-mono">{String(e.fechaEstudio ?? '').slice(0, 16).replace('T', ' ')}</TableCell>
                     <TableCell>
                       <span className="flex flex-wrap items-center gap-1.5">
                         {e.tipoEstudio}
@@ -180,7 +180,7 @@ export function EstudiosTab() {
                     </TableCell>
                   </TableRow>
                 ))}
-                {(estudios || []).length === 0 && (
+                {(estudios ?? []).length === 0 && (
                   <TableRow>
                     <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">
                       Sin estudios registrados

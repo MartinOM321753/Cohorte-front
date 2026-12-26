@@ -157,11 +157,11 @@ export function TiposEstudioTab() {
   })
 
   const tiposActivos = useMemo(
-    () => [...(tipos || [])].filter((t) => t.activo).sort((a, b) => a.nombre.localeCompare(b.nombre)),
+    () => [...(tipos ?? [])].filter((t) => t.activo).sort((a, b) => a.nombre.localeCompare(b.nombre)),
     [tipos]
   )
   const tiposInactivos = useMemo(
-    () => [...(tipos || [])].filter((t) => !t.activo).sort((a, b) => a.nombre.localeCompare(b.nombre)),
+    () => [...(tipos ?? [])].filter((t) => !t.activo).sort((a, b) => a.nombre.localeCompare(b.nombre)),
     [tipos]
   )
 
@@ -259,18 +259,19 @@ export function TiposEstudioTab() {
 
     const payload: TipoEstudioRequestDTO = {
       nombre: data.nombre.trim(),
-      descripcion: data.descripcion?.trim() || undefined,
-      tipoCapturaDefecto: data.tipoCapturaDefecto || 'NORMAL',
+      descripcion: data.descripcion?.trim() ?? undefined,
+      tipoCapturaDefecto: data.tipoCapturaDefecto ?? 'NORMAL',
     }
 
     createTipo.mutate(payload, {
-      onSuccess: async (created) => {
+      onSuccess: (created) => {
         tipoForm.reset(DEFAULT_TIPO)
+        void (async () => {
         for (const p of pending) {
           await createParametro.mutateAsync({
             idTipoEstudio: created.id,
             nombre: p.nombre,
-            unidad: p.unidad || undefined,
+            unidad: p.unidad ?? undefined,
             tipo: p.tipo,
             valorMinMujeres: p.valorMinMujeres !== undefined ? Number(p.valorMinMujeres) : undefined,
             valorMaxMujeres: p.valorMaxMujeres !== undefined ? Number(p.valorMaxMujeres) : undefined,
@@ -282,6 +283,7 @@ export function TiposEstudioTab() {
         setPending([])
         setPendingEditKey(null)
         setParamListError('')
+        })()
       },
     })
   }
@@ -395,7 +397,7 @@ export function TiposEstudioTab() {
           <div className="space-y-1.5">
             <Label className="text-sm">Modo de captura predeterminado</Label>
             <Select
-              value={tipoForm.watch('tipoCapturaDefecto') || 'NORMAL'}
+              value={tipoForm.watch('tipoCapturaDefecto') ?? 'NORMAL'}
               onValueChange={(v) => tipoForm.setValue('tipoCapturaDefecto', v as 'NORMAL' | 'GRUPOS')}
             >
               <SelectTrigger className="h-9 text-[13px]">
@@ -693,7 +695,7 @@ function TipoRow({
   puedeEliminar: boolean
 }) {
   const isOpen = expandedId === tipo.id
-  const parametros = tipo.parametroEstudios || []
+  const parametros = tipo.parametroEstudios ?? []
   const updateTipoMutation = useUpdateTipoEstudio(tipo.id)
   const reordenarMutation = useReordenarParametrosEstudio()
   const [reordenando, setReordenando] = useState(false)
@@ -701,21 +703,21 @@ function TipoRow({
   const [editNombre, setEditNombre] = useState(tipo.nombre)
   const [editDesc, setEditDesc] = useState(tipo.descripcion ?? '')
   const [editCaptura, setEditCaptura] = useState<'NORMAL' | 'GRUPOS'>(
-    (tipo.tipoCapturaDefecto as 'NORMAL' | 'GRUPOS') || 'NORMAL'
+    (tipo.tipoCapturaDefecto as 'NORMAL' | 'GRUPOS') ?? 'NORMAL'
   )
 
   function startEditTipo(e: React.MouseEvent) {
     e.stopPropagation()
     setEditNombre(tipo.nombre)
     setEditDesc(tipo.descripcion ?? '')
-    setEditCaptura((tipo.tipoCapturaDefecto as 'NORMAL' | 'GRUPOS') || 'NORMAL')
+    setEditCaptura((tipo.tipoCapturaDefecto as 'NORMAL' | 'GRUPOS') ?? 'NORMAL')
     setEditingTipo(true)
   }
 
   function saveTipo() {
     if (!editNombre.trim()) return
     updateTipoMutation.mutate(
-      { nombre: editNombre.trim(), descripcion: editDesc.trim() || undefined, tipoCapturaDefecto: editCaptura },
+      { nombre: editNombre.trim(), descripcion: editDesc.trim() ?? undefined, tipoCapturaDefecto: editCaptura },
       { onSuccess: () => setEditingTipo(false) }
     )
   }
@@ -992,7 +994,7 @@ function EditableParametroRow({
       {
         idTipoEstudio: tipoEstudioId,
         nombre: trimmed,
-        unidad: unidad.trim() || undefined,
+        unidad: unidad.trim() ?? undefined,
         tipo,
         valorMinMujeres: tipo === 'NUMERICO' && valMinMujeres !== '' ? Number(valMinMujeres) : undefined,
         valorMaxMujeres: tipo === 'NUMERICO' && valMaxMujeres !== '' ? Number(valMaxMujeres) : undefined,
@@ -1218,7 +1220,7 @@ function AddParametroInline({ tipoId }: { tipoId: number }) {
       {
         idTipoEstudio: tipoId,
         nombre: trimmed,
-        unidad: unidad.trim() || undefined,
+        unidad: unidad.trim() ?? undefined,
         tipo,
         valorMinMujeres: tipo === 'NUMERICO' && valMinMujeres !== '' ? Number(valMinMujeres) : undefined,
         valorMaxMujeres: tipo === 'NUMERICO' && valMaxMujeres !== '' ? Number(valMaxMujeres) : undefined,

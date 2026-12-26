@@ -93,9 +93,9 @@ function getRangeStatus(
   if (!examen) return null
   const min = sexo === 'F' ? examen.valorMinMujeres : examen.valorMinHombres
   const max = sexo === 'F' ? examen.valorMaxMujeres : examen.valorMaxHombres
-  if (min == null || max == null) return null
-  if (valorObtenido < min) return 'low'
-  if (valorObtenido > max) return 'high'
+  if (min == null && max == null) return null
+  if (min != null && valorObtenido < min) return 'low'
+  if (max != null && valorObtenido > max) return 'high'
   return 'normal'
 }
 
@@ -149,7 +149,7 @@ function freshDefaults(horario?: HorarioActivoMinimo | null): ResultadoExamenFor
 }
 
 export function ResultadosExamenTab() {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const puedeCrear = useAuthStore((s) => s.hasPermiso('EXAMENES_CREAR'))
   const puedeEditarExamen = useAuthStore((s) => s.hasPermiso('EXAMENES_EDITAR'))
   const puedeEliminar = useAuthStore((s) => s.hasPermiso('EXAMENES_ELIMINAR'))
@@ -206,7 +206,7 @@ export function ResultadosExamenTab() {
   // Exámenes activos ordenados alfabéticamente
   const examenesActivos = useMemo(
     () =>
-      [...(examenes || [])]
+      [...(examenes ?? [])]
         .filter((e) => e.activo)
         .sort((a, b) => a.nombreExamen.localeCompare(b.nombreExamen, 'es')),
     [examenes]
@@ -254,7 +254,7 @@ export function ResultadosExamenTab() {
 
   const sortedResultados = useMemo(
     () =>
-      [...(resultados || [])].sort(
+      [...(resultados ?? [])].sort(
         (a, b) =>
           new Date(b.fechaResultado).getTime() - new Date(a.fechaResultado).getTime()
       ),
@@ -289,7 +289,7 @@ export function ResultadosExamenTab() {
     setValue('idExamen', r.idExamen ?? r.examen?.id ?? 0)
     setValue('valorObtenido', r.valorObtenido)
     setValue('observaciones', r.observaciones ?? '')
-    setValue('fechaResultado', String(r.fechaResultado || '').slice(0, 16))
+    setValue('fechaResultado', String(r.fechaResultado ?? '').slice(0, 16))
   }
 
   const handleCancelEdit = () => {
@@ -313,7 +313,7 @@ export function ResultadosExamenTab() {
       usuarioRegistroUUID: userUuid.trim(),
       idExamen:           data.idExamen,
       valorObtenido:      data.valorObtenido,
-      observaciones:      data.observaciones?.trim() || undefined,
+      observaciones:      data.observaciones?.trim() ?? undefined,
       fechaResultado:     data.fechaResultado,
     }
 
@@ -464,7 +464,7 @@ export function ResultadosExamenTab() {
                         className={editingId === r.id ? 'bg-muted/50' : undefined}
                       >
                         <TableCell className="font-mono text-xs">
-                          {String(r.fechaResultado || '').slice(0, 10)}
+                          {String(r.fechaResultado ?? '').slice(0, 10)}
                         </TableCell>
                         <TableCell className="text-sm">
                           {r.examen?.nombreExamen || `#${r.idExamen}`}
@@ -701,18 +701,26 @@ export function ResultadosExamenTab() {
             </div>
             {selectedExamen && (
               <div className="space-y-0.5 text-xs text-muted-foreground">
-                {selectedExamen.valorMinMujeres != null &&
-                  selectedExamen.valorMaxMujeres != null && (
+                {(selectedExamen.valorMinMujeres != null ||
+                  selectedExamen.valorMaxMujeres != null) && (
                     <p>
-                      ♀ Ref: {selectedExamen.valorMinMujeres} –{' '}
-                      {selectedExamen.valorMaxMujeres}
+                      ♀ Ref:{' '}
+                      {selectedExamen.valorMinMujeres != null && selectedExamen.valorMaxMujeres != null
+                        ? `${selectedExamen.valorMinMujeres} – ${selectedExamen.valorMaxMujeres}`
+                        : selectedExamen.valorMinMujeres != null
+                          ? `≥ ${selectedExamen.valorMinMujeres}`
+                          : `≤ ${selectedExamen.valorMaxMujeres}`}
                     </p>
                   )}
-                {selectedExamen.valorMinHombres != null &&
-                  selectedExamen.valorMaxHombres != null && (
+                {(selectedExamen.valorMinHombres != null ||
+                  selectedExamen.valorMaxHombres != null) && (
                     <p>
-                      ♂ Ref: {selectedExamen.valorMinHombres} –{' '}
-                      {selectedExamen.valorMaxHombres}
+                      ♂ Ref:{' '}
+                      {selectedExamen.valorMinHombres != null && selectedExamen.valorMaxHombres != null
+                        ? `${selectedExamen.valorMinHombres} – ${selectedExamen.valorMaxHombres}`
+                        : selectedExamen.valorMinHombres != null
+                          ? `≥ ${selectedExamen.valorMinHombres}`
+                          : `≤ ${selectedExamen.valorMaxHombres}`}
                     </p>
                   )}
               </div>

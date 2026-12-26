@@ -98,7 +98,7 @@ export function useCreateEstudio() {
       toast.success('Estudio médico registrado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al registrar estudio'
+      const message = error.response?.data?.message ?? 'Error al registrar estudio'
       toast.error(message)
     },
   })
@@ -118,7 +118,7 @@ export function useUpdateEstudio(id: number) {
       toast.success('Estudio actualizado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar estudio'
+      const message = error.response?.data?.message ?? 'Error al actualizar estudio'
       toast.error(message)
     },
   })
@@ -137,7 +137,7 @@ export function useCreateTipoEstudio() {
       toast.success('Tipo de estudio creado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear tipo de estudio'
+      const message = error.response?.data?.message ?? 'Error al crear tipo de estudio'
       toast.error(message)
     },
   })
@@ -156,7 +156,7 @@ export function useUpdateTipoEstudio(id: number) {
       toast.success('Tipo de estudio actualizado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar tipo de estudio'
+      const message = error.response?.data?.message ?? 'Error al actualizar tipo de estudio'
       toast.error(message)
     },
   })
@@ -175,7 +175,7 @@ export function useToggleTipoEstudio() {
       toast.success('Estado de la plantilla actualizado')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar estado del tipo de estudio'
+      const message = error.response?.data?.message ?? 'Error al actualizar estado del tipo de estudio'
       toast.error(message)
     },
   })
@@ -190,7 +190,7 @@ export function useDeleteTipoEstudio() {
       toast.success('Plantilla eliminada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar plantilla')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar plantilla')
     },
   })
 }
@@ -204,7 +204,7 @@ export function useDeleteEstudio() {
       toast.success('Estudio eliminado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar estudio')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar estudio')
     },
   })
 }
@@ -222,7 +222,7 @@ export function useCreateParametroEstudio() {
       toast.success('Parámetro de estudio creado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear parámetro'
+      const message = error.response?.data?.message ?? 'Error al crear parámetro'
       toast.error(message)
     },
   })
@@ -241,7 +241,7 @@ export function useUpdateParametroEstudio(id: number) {
       toast.success('Parámetro actualizado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar parámetro'
+      const message = error.response?.data?.message ?? 'Error al actualizar parámetro'
       toast.error(message)
     },
   })
@@ -264,7 +264,7 @@ export function useToggleParametroEstudio() {
       toast.success(activo ? 'Parámetro puesto en uso' : 'Parámetro retirado de uso')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al cambiar el estado del parámetro'
+      const message = error.response?.data?.message ?? 'Error al cambiar el estado del parámetro'
       toast.error(message)
     },
   })
@@ -291,7 +291,7 @@ export function useReordenarParametrosEstudio() {
     },
     onError: (error: any) => {
       queryClient.invalidateQueries({ queryKey: ['tiposEstudio'] })
-      const message = error.response?.data?.message || 'No se pudo guardar el orden de los parámetros'
+      const message = error.response?.data?.message ?? 'No se pudo guardar el orden de los parámetros'
       toast.error(message)
     },
   })
@@ -310,7 +310,7 @@ export function useDeleteParametroEstudio() {
       toast.success('Parámetro eliminado')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al eliminar parámetro'
+      const message = error.response?.data?.message ?? 'Error al eliminar parámetro'
       toast.error(message)
     },
   })

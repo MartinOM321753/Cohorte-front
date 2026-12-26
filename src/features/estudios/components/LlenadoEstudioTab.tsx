@@ -138,7 +138,7 @@ type LlenadoForm = Record<string, unknown>
 // Main component
 // ──────────────────────────────────────────────────────────
 export function LlenadoEstudioTab() {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const puedeCrear = useAuthStore((s) => s.hasPermiso('ESTUDIOS_CREAR'))
   const puedeEditar = useAuthStore((s) => s.hasPermiso('ESTUDIOS_EDITAR'))
   const isAdmin  = useAuthStore((s) => s.hasPermiso('ESTUDIOS_ELIMINAR'))
@@ -252,7 +252,7 @@ export function LlenadoEstudioTab() {
 
   const watchedFecha = watch('fechaEstudio') as string
 
-  const tiposActivos = useMemo(() => (tipos || []).filter((t) => t.activo), [tipos])
+  const tiposActivos = useMemo(() => (tipos ?? []).filter((t) => t.activo), [tipos])
 
   // When editing a study whose tipo is inactive, include it in the selector
   const tiposParaSelector = useMemo(() => {
@@ -506,7 +506,7 @@ export function LlenadoEstudioTab() {
       usuarioRealizaUUID: userUuid,
       idTipoEstudio: Number(data.idTipoEstudio),
       fechaEstudio: data.fechaEstudio as string,
-      observaciones: (data.observaciones as string)?.trim() || undefined,
+      observaciones: (data.observaciones as string)?.trim() ?? undefined,
       resultados,
     }
 
@@ -575,7 +575,7 @@ export function LlenadoEstudioTab() {
             <div className="text-sm font-medium">Historial del participante</div>
             <div className="text-xs text-muted-foreground">
               {selectedPacienteUUID
-                ? `Estudios de ${selectedPacienteNombre || '…'}`
+                ? `Estudios de ${selectedPacienteNombre ?? '…'}`
                 : 'Seleccione un participante para ver su historial.'}
             </div>
             {pacienteSoloConsulta && (
@@ -589,7 +589,7 @@ export function LlenadoEstudioTab() {
             )}
           </div>
           {selectedPacienteUUID && (
-            <Badge variant="secondary" className="font-mono">{(historial || []).length}</Badge>
+            <Badge variant="secondary" className="font-mono">{(historial ?? []).length}</Badge>
           )}
         </div>
 
@@ -837,7 +837,7 @@ export function LlenadoEstudioTab() {
                             setSelectedTipoId(t.id)
                             setValue('idTipoEstudio', t.id)
                             setEditingEstudioId(null)
-                            const modo = (t.tipoCapturaDefecto as ModoCaptura) || 'NORMAL'
+                            const modo = (t.tipoCapturaDefecto as ModoCaptura) ?? 'NORMAL'
                             setModoCaptura(modo)
                             setGrupos(modo === 'GRUPOS'
                               ? [{ grupoCodigo: 'GRUPO_1', grupoEtiqueta: 'Grupo 1', orden: 1, valores: {} }]
