@@ -22,7 +22,7 @@ function DetailRow({ label, value }: DetailRowProps) {
       <span className="text-[11px] font-medium uppercase tracking-widest text-[var(--imss-ink-300)]">
         {label}
       </span>
-      <span className="text-[13px] text-[var(--imss-ink-900)]">{value || '—'}</span>
+      <span className="text-[13px] text-[var(--imss-ink-900)]">{value ?? '—'}</span>
     </div>
   )
 }

@@ -225,7 +225,7 @@ function useSomaMonthlyAverages(data: SomatometriaGlobalPoint[]) {
       if (p.presionSistolica != null) bucket.sis.push(p.presionSistolica)
       if (p.presionDiastolica != null) bucket.dia.push(p.presionDiastolica)
     }
-    const months = [...map.keys()].sort()
+    const months = [...map.keys()].sort((a, b) => a.localeCompare(b))
     const avg = (arr: number[]) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null
     return {
       dates: months.map(monthLabel),
@@ -993,7 +993,7 @@ export function AgendaHoyPanel({
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] font-semibold leading-tight truncate">
-                        {cita.paciente.nombreCompleto || 'Sin nombre'}
+                        {cita.paciente.nombreCompleto ?? 'Sin nombre'}
                       </p>
                       <p className="text-[11px] text-muted-foreground mt-0.5 font-mono truncate">
                         {cita.paciente.folio}

@@ -32,8 +32,8 @@ export default function CitasPage() {
 
   const citasArray = Array.isArray(citas) ? citas : []
   const filteredCitas = citasArray.filter((cita) => {
-    const pacienteText = cita.paciente?.nombreCompleto || ''
-    const usuarioText = cita.usuarioAgenda?.nombreCompleto || ''
+    const pacienteText = cita.paciente?.nombreCompleto ?? ''
+    const usuarioText = cita.usuarioAgenda?.nombreCompleto ?? ''
     return (
       pacienteText.toLowerCase().includes(searchTerm.toLowerCase()) ||
       usuarioText.toLowerCase().includes(searchTerm.toLowerCase()) ||

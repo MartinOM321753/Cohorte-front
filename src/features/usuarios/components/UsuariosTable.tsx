@@ -76,7 +76,7 @@ export function UsuariosTable({
       header: 'Correo',
       cell: ({ row }) => (
         <span className="text-[13px] text-[var(--imss-ink-500)]">
-          {row.original.persona.email || '—'}
+          {row.original.persona.email ?? '—'}
         </span>
       ),
     },
@@ -85,7 +85,7 @@ export function UsuariosTable({
       header: 'Unidad',
       cell: ({ row }: { row: any }) => (
         <span className="text-[13px] text-[var(--imss-ink-500)]">
-          {row.original.institucion?.nombre || '—'}
+          {row.original.institucion?.nombre ?? '—'}
         </span>
       ),
     } as ColumnDef<Usuario>] : []),

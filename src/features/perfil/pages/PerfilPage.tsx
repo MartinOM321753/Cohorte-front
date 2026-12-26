@@ -83,16 +83,16 @@ export default function PerfilPage() {
           <div className="grid grid-cols-1 gap-4 text-[13px] sm:grid-cols-2">
             <div>
               <p className="text-muted-foreground mb-0.5">Nombre completo</p>
-              <p className="font-medium">{user?.nombreCompleto || '—'}</p>
+              <p className="font-medium">{user?.nombreCompleto ?? '—'}</p>
             </div>
             <div>
               <p className="text-muted-foreground mb-0.5">Usuario</p>
-              <p className="font-mono font-medium">{user?.username || '—'}</p>
+              <p className="font-mono font-medium">{user?.username ?? '—'}</p>
             </div>
             <div>
               <p className="text-muted-foreground mb-0.5">Rol</p>
               <Badge variant="outline" className="text-[11px] font-medium">
-                {rolLabel || '—'}
+                {rolLabel ?? '—'}
               </Badge>
             </div>
           </div>

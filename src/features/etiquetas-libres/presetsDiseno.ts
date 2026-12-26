@@ -237,7 +237,7 @@ export function esElMismoDiseno(a: DisenoEtiqueta, b: DisenoEtiqueta): boolean {
       .map((c) =>
         [c.fila, c.columna, c.columnaArchivo, c.columnaSpan, c.alineacion, c.negrita, c.conEncabezado].join('·'),
       )
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .join('|')
 
   return clave(a) === clave(b)

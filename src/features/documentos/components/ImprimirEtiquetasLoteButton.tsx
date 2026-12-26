@@ -67,7 +67,7 @@ function descripcionDe(doc: DocumentoResponseDTO): string {
   const porPrefijo = PREFIJO_A_NOMBRE[prefijo]
   if (porPrefijo) return porPrefijo
   if (doc.archivoSubido) return doc.nombreOriginal
-  return doc.descripcion || 'Etiqueta sin archivo'
+  return doc.descripcion ?? 'Etiqueta sin archivo'
 }
 
 function formatFecha(iso: string): string {
@@ -171,7 +171,7 @@ export function ImprimirEtiquetasLoteButton({ pacienteUUID, trigger }: Props) {
       setLote(datos)
     } catch (err: any) {
       toast.error(
-        err?.response?.data?.message || err?.message || 'No se pudieron obtener las etiquetas',
+        err?.response?.data?.message ?? err?.message ?? 'No se pudieron obtener las etiquetas',
       )
     } finally {
       setCargando(false)

@@ -124,7 +124,7 @@ export default function MotivosCitaConfigPanel() {
               <Input
                 value={nuevo}
                 onChange={(e) => setNuevo(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAdd())}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAdd() } }}
                 placeholder="Nuevo motivo…"
                 className="h-9 flex-1 text-[13px]"
                 maxLength={100}

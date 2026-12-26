@@ -133,7 +133,7 @@ export function DisenadorCuadricula({
                 {ocupada && (
                   <>
                     <p className="truncate text-[10px] text-muted-foreground" title={tabla.filas[0]?.[celda.columnaArchivo as number]}>
-                      {tabla.filas[0]?.[celda.columnaArchivo as number] || '—'}
+                      {tabla.filas[0]?.[celda.columnaArchivo as number] ?? '—'}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-0.5">

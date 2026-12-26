@@ -144,7 +144,7 @@ export function useCreateInstitucion() {
       toast.success('Institución creada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear la institución'
+      const message = error.response?.data?.message ?? 'Error al crear la institución'
       toast.error(message)
     },
   })
@@ -160,7 +160,7 @@ export function useUpdateInstitucion() {
       toast.success('Institución actualizada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar la institución'
+      const message = error.response?.data?.message ?? 'Error al actualizar la institución'
       toast.error(message)
     },
   })
@@ -176,7 +176,7 @@ export function useToggleInstitucion() {
       toast.success(data?.activo ? 'Institución activada exitosamente' : 'Institución desactivada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al cambiar el estado de la institución'
+      const message = error.response?.data?.message ?? 'Error al cambiar el estado de la institución'
       toast.error(message)
     },
   })
@@ -207,7 +207,7 @@ export function useCreateTipoInstitucion() {
       toast.success('Tipo de institución creado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al crear el tipo de institución')
+      toast.error(error.response?.data?.message ?? 'Error al crear el tipo de institución')
     },
   })
 }
@@ -221,7 +221,7 @@ export function useUpdateTipoInstitucion() {
       toast.success('Tipo de institución actualizado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el tipo de institución')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el tipo de institución')
     },
   })
 }
@@ -235,7 +235,7 @@ export function useToggleTipoInstitucion() {
       toast.success(data?.activo ? 'Tipo activado exitosamente' : 'Tipo desactivado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar el estado del tipo')
+      toast.error(error.response?.data?.message ?? 'Error al cambiar el estado del tipo')
     },
   })
 }
@@ -269,7 +269,7 @@ export function useOtorgarModuloInstitucion(idInstitucion: number | null) {
       toast.success(variables.habilitado ? 'Módulo habilitado exitosamente' : 'Módulo deshabilitado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el permiso del módulo')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el permiso del módulo')
     },
   })
 }
@@ -304,7 +304,7 @@ export function useOtorgarPermisoAccesoPacientes(idInstitucion: number | null) {
       toast.success('Permiso otorgado: la institución hija ya puede consultar a estos participantes')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al otorgar el permiso')
+      toast.error(error.response?.data?.message ?? 'Error al otorgar el permiso')
     },
   })
 }
@@ -319,7 +319,7 @@ export function useRevocarPermisoAccesoPacientes(idInstitucion: number | null) {
       toast.success('Permiso revocado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al revocar el permiso')
+      toast.error(error.response?.data?.message ?? 'Error al revocar el permiso')
     },
   })
 }
@@ -353,7 +353,7 @@ export function useOtorgarPermisoRegistro(idInstitucion: number | null) {
       toast.success('Autorización otorgada: esta sede ya puede registrar participantes en el grupo')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al otorgar la autorización')
+      toast.error(error.response?.data?.message ?? 'Error al otorgar la autorización')
     },
   })
 }
@@ -369,7 +369,7 @@ export function useRevocarPermisoRegistro(idInstitucion: number | null) {
       toast.success('Autorización revocada')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al revocar la autorización')
+      toast.error(error.response?.data?.message ?? 'Error al revocar la autorización')
     },
   })
 }
@@ -411,7 +411,7 @@ export function useFijarVisibilidadHija(idInstitucion: number | null) {
       )
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar la visibilidad')
+      toast.error(error.response?.data?.message ?? 'Error al cambiar la visibilidad')
     },
   })
 }
@@ -430,7 +430,7 @@ export function useFijarVisibilidadDefecto(idInstitucion: number | null) {
       )
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar la visibilidad')
+      toast.error(error.response?.data?.message ?? 'Error al cambiar la visibilidad')
     },
   })
 }

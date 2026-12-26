@@ -38,7 +38,7 @@ interface PacienteSearchComboboxProps {
 }
 
 function getUUID(p: Paciente): string {
-  return p.uuid || ''
+  return p.uuid ?? ''
 }
 
 function getLabel(p: Paciente): string {
@@ -78,7 +78,7 @@ export function PacienteSearchCombobox({
     let cancelled = false
     setLoading(true)
     buscarPacientes({
-      q: debouncedSearch || undefined,
+      q: debouncedSearch ?? undefined,
       incluirJerarquia,
       incluirInactivos,
       incluirSoloConsulta,

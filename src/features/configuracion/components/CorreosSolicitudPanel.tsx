@@ -33,7 +33,7 @@ export default function CorreosSolicitudPanel() {
   const handleAgregar = () => {
     if (!email.trim()) return
     agregar.mutate(
-      { email: email.trim(), nombre: nombre.trim() || undefined },
+      { email: email.trim(), nombre: nombre.trim() ?? undefined },
       { onSuccess: () => { setEmail(''); setNombre('') } }
     )
   }
@@ -87,7 +87,7 @@ export default function CorreosSolicitudPanel() {
 
         {agregar.isError && (
           <p className="text-sm text-destructive">
-            {(agregar.error as Error)?.message || 'Error al agregar correo'}
+            {(agregar.error as Error)?.message ?? 'Error al agregar correo'}
           </p>
         )}
 
@@ -112,7 +112,7 @@ export default function CorreosSolicitudPanel() {
               {correos.map(c => (
                 <TableRow key={c.id}>
                   <TableCell className="font-mono text-sm">{c.email}</TableCell>
-                  <TableCell className="text-muted-foreground">{c.nombre || '—'}</TableCell>
+                  <TableCell className="text-muted-foreground">{c.nombre ?? '—'}</TableCell>
                   <TableCell>
                     <Badge variant={c.activo ? 'default' : 'secondary'}>
                       {c.activo ? 'Activo' : 'Inactivo'}

@@ -57,7 +57,7 @@ export function CrearEtiquetaButton({ pacienteUUID, usuarioUUID, tipos, trigger 
   function handleSubmit() {
     if (!tipo) return
     mutation.mutate(
-      { usuarioUUID, tipoDoc: tipo, descripcion: descripcion.trim() || undefined },
+      { usuarioUUID, tipoDoc: tipo, descripcion: descripcion.trim() ?? undefined },
       { onSuccess: () => handleOpenChange(false) },
     )
   }

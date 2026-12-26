@@ -171,7 +171,7 @@ export function PacientesTable({
               return (
                 <div className="flex items-center gap-1.5">
                   <span className="text-[13px] text-[var(--imss-ink-500)]">
-                    {p.institucionNombre || "—"}
+                    {p.institucionNombre ?? "—"}
                   </span>
                   {p.propiaInstitucion === false && (
                     <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">
@@ -189,7 +189,7 @@ export function PacientesTable({
       header: "Correo",
       cell: ({ row }) => (
         <span className="text-[13px] text-[var(--imss-ink-500)]">
-          {row.original.persona.email || "—"}
+          {row.original.persona.email ?? "—"}
         </span>
       ),
     },

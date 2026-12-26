@@ -53,7 +53,7 @@ export default function UsuariosPage() {
   const { data, isLoading } = useGetUsuariosPaginados({
     page: pagination.pageIndex,
     size: pagination.pageSize,
-    buscar: debouncedSearch || undefined,
+    buscar: debouncedSearch ?? undefined,
   })
 
   const usuarios = data?.content ?? []

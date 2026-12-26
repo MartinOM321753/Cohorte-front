@@ -10,7 +10,7 @@ import {
 } from '@/features/configuracion/api/documentosPublicos.api'
 import cohorteLogoUrl from '@/assets/logo.png'
 
-const API_BASE = (import.meta.env.VITE_API_URL as string) || 'http://localhost:8080/api'
+const API_BASE = (import.meta.env.VITE_API_URL as string) ?? 'http://localhost:8080/api'
 
 function formatDate(d: string) {
   try {
@@ -101,7 +101,7 @@ export default function DocumentosPublicosPage() {
   }, [instId])
 
   const fases = useMemo(
-    () => [...new Set(docs.map(d => d.fase).filter(Boolean) as string[])].sort(),
+    () => [...new Set(docs.map(d => d.fase).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b)),
     [docs],
   )
 

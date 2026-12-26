@@ -243,7 +243,7 @@ export function PanelFiltros({
   const rangos = filtros.rangosEdad ?? []
   const setRango = (i: number, pos: 0 | 1, v: string) => {
     const copia = rangos.map((r) => [...r] as [number, number])
-    copia[i][pos] = Number(v || 0)
+    copia[i][pos] = Number(v ?? 0)
     setFiltros({ ...filtros, rangosEdad: copia })
   }
   const agregarRango = () => {
