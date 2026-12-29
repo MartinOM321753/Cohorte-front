@@ -28,9 +28,9 @@ import type { FaseResumen } from '@/types/api'
 
 export type EntidadConFaseTarget =
   | { entidad: 'paciente'; uuid: string; etiqueta: string; faseActual?: FaseResumen }
-  | { entidad: 'muestra'; uuid: string; etiqueta: string; faseActual?: FaseResumen }
+  | { entidad: 'muestra'; id: number; etiqueta: string; faseActual?: FaseResumen }
   | { entidad: 'estudio'; id: number; etiqueta: string; faseActual?: FaseResumen }
-  | { entidad: 'resultado-examen'; uuid: string; etiqueta: string; faseActual?: FaseResumen }
+  | { entidad: 'resultado-examen'; id: number; etiqueta: string; faseActual?: FaseResumen }
   | { entidad: 'protocolo'; id: number; etiqueta: string; faseActual?: FaseResumen }
 
 const LABELS: Record<EntidadConFaseTarget['entidad'], { singular: string; preposicion: string }> = {
@@ -89,13 +89,13 @@ export function CambiarFaseDialog({ open, onClose, target }: CambiarFaseDialogPr
           await cambiarPaciente.mutateAsync({ uuid: target.uuid, data: payload })
           break
         case 'muestra':
-          await cambiarMuestra.mutateAsync({ uuid: target.uuid, data: payload })
+          await cambiarMuestra.mutateAsync({ id: target.id, data: payload })
           break
         case 'estudio':
           await cambiarEstudio.mutateAsync({ id: target.id, data: payload })
           break
         case 'resultado-examen':
-          await cambiarResultado.mutateAsync({ uuid: target.uuid, data: payload })
+          await cambiarResultado.mutateAsync({ id: target.id, data: payload })
           break
         case 'protocolo':
           await cambiarProtocolo.mutateAsync({ id: target.id, data: payload })
@@ -147,7 +147,7 @@ export function CambiarFaseDialog({ open, onClose, target }: CambiarFaseDialogPr
               render={({ field }) => (
                 <FaseSelector
                   id="idFase"
-                  value={field.value || undefined}
+                  value={field.value ?? undefined}
                   onChange={(id) => field.onChange(id)}
                   disabled={isSubmitting}
                 />

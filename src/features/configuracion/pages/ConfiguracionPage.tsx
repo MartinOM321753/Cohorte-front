@@ -2,13 +2,18 @@ import { Link } from 'react-router-dom'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   AlertCircle,
+  CalendarClock,
   CalendarDays,
-  Tag,
-  FileSpreadsheet,
-  Hash,
-  Globe,
-  Mail,
   ChevronRight,
+  ClipboardList,
+  Database,
+  FileSpreadsheet,
+  Globe,
+  Hash,
+  KeyRound,
+  Mail,
+  Tag,
+  Upload,
 } from 'lucide-react'
 import { PermisoGuard } from '@/components/routes/PermisoGuard'
 
@@ -112,6 +117,57 @@ export default function ConfiguracionPage() {
           title="Correos y solicitudes"
           description="Destinatarios de notificaciones y datos requeridos en solicitudes."
         />
+
+        {/* ═══ Estudio ═══ */}
+        <PermisoGuard permiso="FASES_GESTIONAR">
+          <ConfigCard
+            to="/configuracion/fases"
+            icon={CalendarClock}
+            section="Estudio"
+            title="Fases del estudio"
+            description="Catálogo de etapas longitudinales, fase activa del sistema e histórico de fases anteriores."
+          />
+        </PermisoGuard>
+        <PermisoGuard permiso="IMPORTAR_HISTORICO">
+          <ConfigCard
+            to="/configuracion/importar-historico"
+            icon={Upload}
+            section="Estudio"
+            title="Importar datos históricos"
+            description="Cargar participantes, muestras, estudios o resultados de fases anteriores."
+          />
+        </PermisoGuard>
+
+        {/* ═══ Catálogos ═══ */}
+        <PermisoGuard permiso="CATALOGOS_ACCEDER">
+          <ConfigCard
+            to="/configuracion/catalogos"
+            icon={Database}
+            section="Catálogos"
+            title="Catálogos maestros"
+            description="Catálogos maestros del sistema para configuración clínica."
+          />
+        </PermisoGuard>
+
+        {/* ═══ Auditoría ═══ */}
+        <PermisoGuard permiso="BITACORA_ACCESOS_VER">
+          <ConfigCard
+            to="/configuracion/bitacora/accesos"
+            icon={KeyRound}
+            section="Auditoría"
+            title="Bitácora de accesos"
+            description="Registro de inicios de sesión y accesos al sistema."
+          />
+        </PermisoGuard>
+        <PermisoGuard permiso="BITACORA_ACCIONES_VER">
+          <ConfigCard
+            to="/configuracion/bitacora/acciones"
+            icon={ClipboardList}
+            section="Auditoría"
+            title="Bitácora de acciones"
+            description="Registro de operaciones realizadas por los usuarios del sistema."
+          />
+        </PermisoGuard>
       </div>
     </div>
   )

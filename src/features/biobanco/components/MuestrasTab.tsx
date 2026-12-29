@@ -1118,7 +1118,7 @@ function StatChip({ icon: Icon, label, value, accent }: {
 // ── Componente principal ──────────────────────────────────────────────────────
 
 export function MuestrasTab() {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const myInstitucionId = useAuthStore((s) => s.user?.institucion?.id)
   const puedeTraslado = useAuthStore((s) => s.hasPermiso('TRASLADOS_CREAR'))
   const puedeEntregar = useAuthStore((s) => s.hasPermiso('ENTREGAS_CREAR'))
@@ -1669,7 +1669,8 @@ export function MuestrasTab() {
    */
   const pendienteDeLocalizar = useRef<{ id: number; abrirEdicion: boolean; abrirDrawer: boolean } | null>(null)
 
-  const resolverEtiqueta = useCallback(async (codigo: string) => {
+  const resolverEtiqueta = useCallback((codigo: string): void => {
+    void (async () => {
     setErrorEscaneo(null)
     try {
       const res = await buscarPorEtiqueta.mutateAsync(codigo)
@@ -1709,10 +1710,11 @@ export function MuestrasTab() {
       toast.success(`Muestra ${m.etiqueta} localizada`)
     } catch (e: any) {
       const msg = e?.response?.data?.message
-        || 'No se pudo resolver la etiqueta leída.'
+        ?? 'No se pudo resolver la etiqueta leída.'
       setErrorEscaneo(msg)
       if (!escanerAbierto) toast.error(msg)
     }
+    })()
   }, [buscarPorEtiqueta, puedeEditarMuestra, escanerAbierto])
 
   // Lector conectado: funciona con el listado a la vista, sin abrir nada.
@@ -1750,10 +1752,10 @@ export function MuestrasTab() {
   useEffect(() => () => {
     if (temporizadorEdicion.current) clearTimeout(temporizadorEdicion.current)
   }, [])
-  const handleDelete = async (id: number) => { await deleteMuestraMutation.mutateAsync(id) }
-  const handleDarBaja = async (id: number, motivo: string) => {
+  const handleDelete = (id: number) => { deleteMuestraMutation.mutate(id) }
+  const handleDarBaja = (id: number, motivo: string) => {
     if (!motivo || motivo.trim().length === 0) return
-    await darBajaMutation.mutateAsync({ id, motivo: motivo.trim() })
+    darBajaMutation.mutate({ id, motivo: motivo.trim() })
   }
   const handleModalClose = () => { setIsMuestraModalOpen(false); setEditingMuestra(null) }
 
@@ -1774,7 +1776,7 @@ export function MuestrasTab() {
       }
       setUbicarMuestra(null)
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Error al asignar posición')
+      toast.error(err?.response?.data?.message ?? err?.message ?? 'Error al asignar posición')
     }
   }
 
@@ -1826,7 +1828,7 @@ export function MuestrasTab() {
       }
       toast.success(`${merged.etiquetas.length} etiqueta(s) preparadas`)
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Error al preparar etiquetas')
+      toast.error(err?.response?.data?.message ?? err?.message ?? 'Error al preparar etiquetas')
     }
   }
 
@@ -1854,7 +1856,7 @@ export function MuestrasTab() {
   const handleCancelarEnvio = async (idTraslado: number, motivo: string) => {
     await cancelarPrestamoMutation.mutateAsync({
       idTraslado,
-      data: { uuidUsuario: userUuid, motivo: motivo || 'Cancelación desde el panel de muestras' },
+      data: { uuidUsuario: userUuid, motivo: motivo ?? 'Cancelación desde el panel de muestras' },
     })
   }
 
@@ -1867,7 +1869,7 @@ export function MuestrasTab() {
         const data = await getLabelDataEtiqueta(id, resolvedConfigId)
         setBrowserPrintData(data)
       } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || 'Error al obtener datos de etiqueta')
+        toast.error(err?.response?.data?.message ?? err?.message ?? 'Error al obtener datos de etiqueta')
       }
       return
     }
@@ -1877,7 +1879,7 @@ export function MuestrasTab() {
       await imprimirEtiquetaMut.mutateAsync({ idMuestra: id, impresora: imp, configuracionId: resolvedConfigId })
       toast.success('Etiqueta enviada a la impresora')
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Error al imprimir'
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Error al imprimir'
       toast.error(msg)
     }
   }
@@ -1909,7 +1911,7 @@ export function MuestrasTab() {
         const data = await getLabelDataAlicuotas(id, resolvedConfigId)
         setBrowserPrintData(data)
       } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || 'Error al obtener datos de etiquetas')
+        toast.error(err?.response?.data?.message ?? err?.message ?? 'Error al obtener datos de etiquetas')
       }
       return
     }
@@ -1923,7 +1925,7 @@ export function MuestrasTab() {
       const total = await imprimirAlicuotasMut.mutateAsync({ idMuestraPadre: id, impresora: imp, configuracionId: resolvedConfigId })
       toast.success(`${total} etiqueta(s) enviada(s) a la impresora`)
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Error al imprimir'
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Error al imprimir'
       toast.error(msg)
     }
   }
@@ -1935,7 +1937,7 @@ export function MuestrasTab() {
         const data = await getLabelDataLoteCompleto(id, resolvedConfigId)
         setBrowserPrintData(data)
       } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || 'Error al obtener datos de etiquetas')
+        toast.error(err?.response?.data?.message ?? err?.message ?? 'Error al obtener datos de etiquetas')
       }
       return
     }
@@ -1948,7 +1950,7 @@ export function MuestrasTab() {
       const total = await imprimirLoteMut.mutateAsync({ idMuestraPadre: id, impresora: imp, configuracionId: resolvedConfigId })
       toast.success(`${total} etiqueta(s) enviada(s) a la impresora (padre + alícuotas)`)
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Error al imprimir lote'
+      const msg = err?.response?.data?.message ?? err?.message ?? 'Error al imprimir lote'
       toast.error(msg)
     }
   }
@@ -1966,7 +1968,7 @@ export function MuestrasTab() {
       toast.success(`${total} etiqueta(s) enviada(s) a la impresora`)
       setAcomodoRollo(null)
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Error al imprimir')
+      toast.error(err?.response?.data?.message ?? err?.message ?? 'Error al imprimir')
     } finally {
       setEnviandoAcomodo(false)
     }
@@ -1984,7 +1986,7 @@ export function MuestrasTab() {
     onEdit: handleEdit,
     onTrasladoClick: handleTrasladoClick,
     onEntregarClick: handleEntregarClick,
-    onCancelarEnvio: handleCancelarEnvio,
+    onCancelarEnvio: (id: number, motivo: string) => void handleCancelarEnvio(id, motivo),
     onHistorial: setHistorialMuestra,
     onDocumentos: setDocMuestraId,
     onResultados: setResultadosMuestra,
@@ -1994,9 +1996,9 @@ export function MuestrasTab() {
     onUbicarLote: setUbicarLoteMuestra,
     onDelete: handleDelete,
     onDarBaja: handleDarBaja,
-    onPrintEtiqueta: handlePrintEtiqueta,
-    onPrintAlicuotas: handlePrintAlicuotas,
-    onPrintLoteCompleto: handlePrintLoteCompleto,
+    onPrintEtiqueta: (id: number) => void handlePrintEtiqueta(id),
+    onPrintAlicuotas: (id: number) => void handlePrintAlicuotas(id),
+    onPrintLoteCompleto: (id: number) => void handlePrintLoteCompleto(id),
     onVerUbicacion3D: setUbicacion3DMuestra,
     onUbicar: setUbicarMuestra,
   }

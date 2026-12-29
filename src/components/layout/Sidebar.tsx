@@ -18,15 +18,14 @@ import {
   ChevronRight,
   CircleUserRound,
   ClipboardList,
-  Database,
   FlaskConical,
+  HandHelping,
+  History,
   Home,
-  KeyRound,
   LogOut,
   Microscope,
   Network,
   Package,
-  PackageCheck,
   PieChart,
   ScrollText,
   Send,
@@ -42,7 +41,7 @@ import {
   X,
   FileText,
   ScanLine,
-  CalendarClock,
+  MessageCircle,
 } from 'lucide-react'
 
 interface NavItem {
@@ -134,47 +133,10 @@ const navItems: NavItem[] = [
     group: 'Sistema',
   },
   {
-    label: 'Fases',
-    href: '/fases',
-    icon: CalendarClock,
-    permisos: permisosFor('fases'),
-    group: 'Sistema',
-  },
-  {
-    label: 'Importar histórico',
-    href: '/fases/importar-historico',
-    icon: Upload,
-    permisos: permisosFor('importarHistorico'),
-    group: 'Sistema',
-  },
-  {
-    label: 'Catálogos',
-    href: '/catalogos',
-    icon: Database,
-    permisos: permisosFor('catalogos'),
-    group: 'Sistema',
-  },
-  {
     label: 'Permisos',
     href: '/permisos',
     icon: Shield,
     permisos: permisosFor('permisos'),
-    group: 'Sistema',
-  },
-  {
-    label: 'Bitácora de accesos',
-    href: '/bitacora/accesos',
-    icon: KeyRound,
-    permisos: permisosFor('bitacoraAccesos'),
-    modulo: 'BITACORA_ACCESOS',
-    group: 'Sistema',
-  },
-  {
-    label: 'Bitácora de acciones',
-    href: '/bitacora/acciones',
-    icon: ClipboardList,
-    permisos: permisosFor('bitacoraAcciones'),
-    modulo: 'BITACORA_ACCIONES',
     group: 'Sistema',
   },
   {
@@ -191,6 +153,13 @@ const navItems: NavItem[] = [
     icon: Send,
     permisos: permisosFor('envioReportes'),
     modulo: 'REPORTES',
+    group: 'Sistema',
+  },
+  {
+    label: 'Bot WhatsApp',
+    href: '/whatsapp-bot',
+    icon: MessageCircle,
+    permisos: permisosFor('whatsappBot'),
     group: 'Sistema',
   },
   {
@@ -241,7 +210,8 @@ const biobancoSubGroups: BiobancoSubGroup[] = [
     label: 'Movimientos',
     items: [
       { label: 'Préstamos', href: '/biobanco/prestamos', icon: ArrowLeftRight, permiso: 'TRASLADOS_ACCEDER' },
-      { label: 'Entregas', href: '/biobanco/entregas', icon: PackageCheck, permiso: 'ENTREGAS_ACCEDER' },
+      { label: 'Entrega rápida', href: '/biobanco/entrega-rapida', icon: HandHelping, permiso: 'ENTREGAS_ACCEDER' },
+      { label: 'Historial entregas', href: '/biobanco/entregas', icon: History, permiso: 'ENTREGAS_ACCEDER' },
     ],
   },
   {

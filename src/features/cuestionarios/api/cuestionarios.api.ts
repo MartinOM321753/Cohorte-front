@@ -89,7 +89,7 @@ export async function buscarPreguntas(
 ): Promise<Pagina<VariableCuestionario>> {
   const r = await axiosInstance.get<ApiResponse<Pagina<VariableCuestionario>>>(
     `/cuestionarios/tipos/${idTipo}/preguntas`,
-    { params: { buscar: buscar || undefined, pagina, tamano } })
+    { params: { buscar: buscar ?? undefined, pagina, tamano } })
   return r.data.data
 }
 
@@ -334,7 +334,7 @@ export async function previsualizarCatalogo(
   const r = await axiosInstance.post<ApiResponse<PrevisualizacionCatalogo>>(
     '/cuestionarios/carga/catalogo/previsualizar', cuerpo,
     {
-      params: { idTipo, nombreCatalogo: nombreCatalogo || undefined },
+      params: { idTipo, nombreCatalogo: nombreCatalogo ?? undefined },
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   return r.data.data
@@ -348,7 +348,7 @@ export async function confirmarCatalogo(
   const r = await axiosInstance.post<ApiResponse<PrevisualizacionCatalogo>>(
     '/cuestionarios/carga/catalogo/confirmar', cuerpo,
     {
-      params: { idTipo, nombreCatalogo: nombreCatalogo || undefined },
+      params: { idTipo, nombreCatalogo: nombreCatalogo ?? undefined },
       headers: { 'Content-Type': 'multipart/form-data' },
     })
   return r.data.data

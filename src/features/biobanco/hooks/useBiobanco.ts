@@ -148,7 +148,7 @@ export function useCreateRefrigerador() {
       toast.success('Refrigerador creado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear el refrigerador'
+      const message = error.response?.data?.message ?? 'Error al crear el refrigerador'
       toast.error(message)
     },
   })
@@ -165,7 +165,7 @@ export function useUpdateRefrigerador() {
       toast.success('Refrigerador actualizado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar el refrigerador'
+      const message = error.response?.data?.message ?? 'Error al actualizar el refrigerador'
       toast.error(message)
     },
   })
@@ -181,7 +181,7 @@ export function useDeleteRefrigerador() {
       toast.success('Refrigerador eliminado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al eliminar el refrigerador'
+      const message = error.response?.data?.message ?? 'Error al eliminar el refrigerador'
       toast.error(message)
     },
   })
@@ -210,7 +210,7 @@ export function useCreatePisos() {
       toast.success('Pisos creados exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear los pisos'
+      const message = error.response?.data?.message ?? 'Error al crear los pisos'
       toast.error(message)
     },
   })
@@ -228,7 +228,7 @@ export function useUpdatePiso() {
       toast.success('Piso actualizado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar el piso'
+      const message = error.response?.data?.message ?? 'Error al actualizar el piso'
       toast.error(message)
     },
   })
@@ -245,7 +245,7 @@ export function useDeletePiso() {
       toast.success('Piso eliminado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al eliminar el piso'
+      const message = error.response?.data?.message ?? 'Error al eliminar el piso'
       toast.error(message)
     },
   })
@@ -301,7 +301,7 @@ export function useCreateCaja() {
       toast.success('Caja criogénica creada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear la caja'
+      const message = error.response?.data?.message ?? 'Error al crear la caja'
       toast.error(message)
     },
   })
@@ -318,7 +318,7 @@ export function useUpdateCaja() {
       toast.success('Caja actualizada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar la caja'
+      const message = error.response?.data?.message ?? 'Error al actualizar la caja'
       toast.error(message)
     },
   })
@@ -335,7 +335,7 @@ export function useDeleteCaja() {
       toast.success('Caja eliminada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al eliminar la caja'
+      const message = error.response?.data?.message ?? 'Error al eliminar la caja'
       toast.error(message)
     },
   })
@@ -553,7 +553,7 @@ export function useCreateMuestra() {
       }
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al registrar la muestra'
+      const message = error.response?.data?.message ?? 'Error al registrar la muestra'
       toast.error(message)
     },
   })
@@ -572,7 +572,7 @@ export function useUpdateMuestra() {
       toast.success('Muestra actualizada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar la muestra'
+      const message = error.response?.data?.message ?? 'Error al actualizar la muestra'
       toast.error(message)
     },
   })
@@ -590,7 +590,7 @@ export function useDeleteMuestra() {
       toast.success('Muestra eliminada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al eliminar la muestra'
+      const message = error.response?.data?.message ?? 'Error al eliminar la muestra'
       toast.error(message)
     },
   })
@@ -609,7 +609,7 @@ export function useDarDeBajaMuestra() {
       toast.success('Muestra dada de baja')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al dar de baja la muestra'
+      const message = error.response?.data?.message ?? 'Error al dar de baja la muestra'
       toast.error(message)
     },
   })
@@ -636,7 +636,7 @@ export function useCreateAlmacen() {
       toast.success('Almacén creado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al crear el almacén'
+      const message = error.response?.data?.message ?? 'Error al crear el almacén'
       toast.error(message)
     },
   })
@@ -652,7 +652,7 @@ export function useUpdateAlmacen() {
       toast.success('Almacén actualizado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar el almacén'
+      const message = error.response?.data?.message ?? 'Error al actualizar el almacén'
       toast.error(message)
     },
   })
@@ -668,7 +668,7 @@ export function useDeleteAlmacen() {
       toast.success('Almacén desactivado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al desactivar el almacén'
+      const message = error.response?.data?.message ?? 'Error al desactivar el almacén'
       toast.error(message)
     },
   })
@@ -684,7 +684,7 @@ export function useActivateAlmacen() {
       toast.success('Almacén activado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al activar el almacén'
+      const message = error.response?.data?.message ?? 'Error al activar el almacén'
       toast.error(message)
     },
   })
@@ -727,7 +727,7 @@ export function useAsignarPosicionMuestra() {
       toast.success('Posición asignada exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al asignar posición')
+      toast.error(error.response?.data?.message ?? 'Error al asignar posición')
     },
   })
 }
@@ -745,7 +745,7 @@ export function useLiberarPosicionMuestra() {
       toast.success('Posición liberada exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al liberar posición')
+      toast.error(error.response?.data?.message ?? 'Error al liberar posición')
     },
   })
 }
@@ -804,7 +804,7 @@ export function useIniciarPrestamo() {
       toast.success(count > 1 ? `Préstamo iniciado: ${count} muestras enviadas` : 'Préstamo iniciado exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al iniciar el préstamo'
+      const message = error.response?.data?.message ?? 'Error al iniciar el préstamo'
       toast.error(message)
     },
   })
@@ -826,7 +826,7 @@ export function useConfirmarRecepcion() {
       toast.success('Recepción confirmada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al confirmar la recepción'
+      const message = error.response?.data?.message ?? 'Error al confirmar la recepción'
       toast.error(message)
     },
   })
@@ -848,7 +848,7 @@ export function useIniciarDevolucion() {
       toast.success('Devolución iniciada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al iniciar la devolución'
+      const message = error.response?.data?.message ?? 'Error al iniciar la devolución'
       toast.error(message)
     },
   })
@@ -870,7 +870,7 @@ export function useConfirmarDevolucion() {
       toast.success('Devolución confirmada exitosamente')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al confirmar la devolución'
+      const message = error.response?.data?.message ?? 'Error al confirmar la devolución'
       toast.error(message)
     },
   })
@@ -892,7 +892,7 @@ export function useCancelarPrestamo() {
       toast.success('Préstamo cancelado. La muestra fue restaurada a su ubicación anterior.')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al cancelar el préstamo'
+      const message = error.response?.data?.message ?? 'Error al cancelar el préstamo'
       toast.error(message)
     },
   })
@@ -934,7 +934,7 @@ export function useGenerarLoteAlicuotas() {
         { duration: 6000 })
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al generar alícuotas'
+      const message = error.response?.data?.message ?? 'Error al generar alícuotas'
       toast.error(message)
     },
   })
@@ -1030,7 +1030,7 @@ export function useUbicarLoteAlicuotas() {
         { duration: 6000 })
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al ubicar el lote'
+      const message = error.response?.data?.message ?? 'Error al ubicar el lote'
       toast.error(message)
     },
   })
@@ -1093,7 +1093,7 @@ export function useCreateTipoMuestra() {
       toast.success('Tipo de muestra creado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al crear el tipo de muestra')
+      toast.error(error.response?.data?.message ?? 'Error al crear el tipo de muestra')
     },
   })
 }
@@ -1109,7 +1109,7 @@ export function useUpdateTipoMuestra() {
       toast.success('Tipo de muestra actualizado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el tipo de muestra')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el tipo de muestra')
     },
   })
 }
@@ -1124,7 +1124,7 @@ export function useToggleTipoMuestra() {
       toast.success(data.activo ? 'Tipo de muestra activado' : 'Tipo de muestra desactivado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar el estado')
+      toast.error(error.response?.data?.message ?? 'Error al cambiar el estado')
     },
   })
 }
@@ -1139,7 +1139,7 @@ export function useDeleteTipoMuestra() {
       toast.success('Tipo de muestra eliminado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar el tipo de muestra')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar el tipo de muestra')
     },
   })
 }
@@ -1155,7 +1155,7 @@ export function useAddTuboMuestra() {
       toast.success('Tubo agregado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al agregar el tubo')
+      toast.error(error.response?.data?.message ?? 'Error al agregar el tubo')
     },
   })
 }
@@ -1171,7 +1171,7 @@ export function useUpdateTuboMuestra() {
       toast.success('Tubo actualizado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el tubo')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el tubo')
     },
   })
 }
@@ -1186,7 +1186,7 @@ export function useDeleteTuboMuestra() {
       toast.success('Tubo eliminado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar el tubo')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar el tubo')
     },
   })
 }
@@ -1224,7 +1224,7 @@ export function useCreateProtocolo() {
       toast.success('Protocolo creado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al crear el protocolo')
+      toast.error(error.response?.data?.message ?? 'Error al crear el protocolo')
     },
   })
 }
@@ -1239,7 +1239,7 @@ export function useUpdateProtocolo() {
       toast.success('Protocolo actualizado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el protocolo')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el protocolo')
     },
   })
 }
@@ -1253,7 +1253,7 @@ export function useToggleProtocolo() {
       toast.success(data.activo ? 'Protocolo activado' : 'Protocolo desactivado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar el estado')
+      toast.error(error.response?.data?.message ?? 'Error al cambiar el estado')
     },
   })
 }
@@ -1267,7 +1267,7 @@ export function useDeleteProtocolo() {
       toast.success('Protocolo eliminado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar el protocolo')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar el protocolo')
     },
   })
 }
@@ -1282,7 +1282,7 @@ export function useAddTuboProtocolo() {
       toast.success('Tubo agregado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al agregar el tubo')
+      toast.error(error.response?.data?.message ?? 'Error al agregar el tubo')
     },
   })
 }
@@ -1297,7 +1297,7 @@ export function useUpdateTuboProtocolo() {
       toast.success('Tubo actualizado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el tubo')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el tubo')
     },
   })
 }
@@ -1311,7 +1311,7 @@ export function useDeleteTuboProtocolo() {
       toast.success('Tubo eliminado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar el tubo')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar el tubo')
     },
   })
 }
@@ -1328,7 +1328,7 @@ export function useAlicuotarTubo() {
       toast.success(`Tubo alicuotado: ${res.numeroAlicuotas} alícuota(s) en lote nuevo`)
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al alicuotar el tubo')
+      toast.error(error.response?.data?.message ?? 'Error al alicuotar el tubo')
     },
   })
 }
@@ -1352,7 +1352,7 @@ export function useProcesarProtocolo() {
       toast.success(`Procesado: ${res.numeroPadres} tubo(s), ${res.numeroAlicuotas} alícuota(s)`)
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al procesar el participante')
+      toast.error(error.response?.data?.message ?? 'Error al procesar el participante')
     },
   })
 }
@@ -1365,7 +1365,7 @@ export function useGetZplEtiqueta() {
   return useMutation({
     mutationFn: (idMuestra: number) => getZplEtiqueta(idMuestra),
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al generar etiqueta ZPL')
+      toast.error(error.response?.data?.message ?? 'Error al generar etiqueta ZPL')
     },
   })
 }
@@ -1374,7 +1374,7 @@ export function useGetZplAlicuotas() {
   return useMutation({
     mutationFn: (idMuestraPadre: number) => getZplAlicuotas(idMuestraPadre),
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al generar etiquetas ZPL')
+      toast.error(error.response?.data?.message ?? 'Error al generar etiquetas ZPL')
     },
   })
 }
@@ -1393,7 +1393,7 @@ export function useImprimirEtiqueta() {
     mutationFn: ({ idMuestra, impresora, configuracionId }: { idMuestra: number; impresora: string; configuracionId?: number }) =>
       imprimirEtiqueta(idMuestra, impresora, configuracionId),
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al imprimir etiqueta')
+      toast.error(error.response?.data?.message ?? 'Error al imprimir etiqueta')
     },
   })
 }
@@ -1403,7 +1403,7 @@ export function useImprimirAlicuotas() {
     mutationFn: ({ idMuestraPadre, impresora, configuracionId }: { idMuestraPadre: number; impresora: string; configuracionId?: number }) =>
       imprimirAlicuotas(idMuestraPadre, impresora, configuracionId),
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al imprimir etiquetas')
+      toast.error(error.response?.data?.message ?? 'Error al imprimir etiquetas')
     },
   })
 }
@@ -1413,7 +1413,7 @@ export function useImprimirLoteCompleto() {
     mutationFn: ({ idMuestraPadre, impresora, configuracionId }: { idMuestraPadre: number; impresora: string; configuracionId?: number }) =>
       imprimirLoteCompleto(idMuestraPadre, impresora, configuracionId),
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al imprimir lote')
+      toast.error(error.response?.data?.message ?? 'Error al imprimir lote')
     },
   })
 }

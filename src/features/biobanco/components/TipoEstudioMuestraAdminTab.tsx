@@ -273,7 +273,7 @@ function ParametroRow({ parametro, idTipo, onDelete, puedeEditar }: ParametroRow
       data: {
         idTipoEstudioMuestra: idTipo,
         nombre,
-        unidad: form.unidad || undefined,
+        unidad: form.unidad ?? undefined,
         tipo: form.tipo,
         valorMinMujeres: form.tipo === 'NUMERICO' && form.valorMinMujeres !== '' ? Number(form.valorMinMujeres) : null,
         valorMaxMujeres: form.tipo === 'NUMERICO' && form.valorMaxMujeres !== '' ? Number(form.valorMaxMujeres) : null,
@@ -363,7 +363,7 @@ function TipoRow({ tipo, expanded, onToggleExpand, puedeEditar, puedeEliminar }:
   const [tipoNombre, setTipoNombre] = useState(tipo.nombre)
   const [tipoDesc, setTipoDesc] = useState(tipo.descripcion ?? '')
   const [tipoCaptura, setTipoCaptura] = useState<'NORMAL' | 'GRUPOS'>(
-    (tipo.tipoCapturaDefecto as 'NORMAL' | 'GRUPOS') || 'NORMAL'
+    (tipo.tipoCapturaDefecto as 'NORMAL' | 'GRUPOS') ?? 'NORMAL'
   )
 
   function addParam() {
@@ -385,7 +385,7 @@ function TipoRow({ tipo, expanded, onToggleExpand, puedeEditar, puedeEliminar }:
     createParam.mutate({
       idTipoEstudioMuestra: tipo.id,
       nombre,
-      unidad: paramForm.unidad || undefined,
+      unidad: paramForm.unidad ?? undefined,
       tipo: paramForm.tipo,
       valorMinMujeres: paramForm.tipo === 'NUMERICO' && paramForm.valorMinMujeres !== '' ? Number(paramForm.valorMinMujeres) : null,
       valorMaxMujeres: paramForm.tipo === 'NUMERICO' && paramForm.valorMaxMujeres !== '' ? Number(paramForm.valorMaxMujeres) : null,
@@ -397,7 +397,7 @@ function TipoRow({ tipo, expanded, onToggleExpand, puedeEditar, puedeEliminar }:
 
   function saveTipo() {
     if (!tipoNombre.trim()) return
-    updateTipo.mutate({ id: tipo.id, data: { nombre: tipoNombre.trim(), descripcion: tipoDesc || undefined, tipoCapturaDefecto: tipoCaptura } },
+    updateTipo.mutate({ id: tipo.id, data: { nombre: tipoNombre.trim(), descripcion: tipoDesc ?? undefined, tipoCapturaDefecto: tipoCaptura } },
       { onSuccess: () => setEditingTipo(false) })
   }
 
@@ -712,13 +712,13 @@ export function TipoEstudioMuestraAdminTab() {
     if (pending.length === 0) { setTipoError('Agregue al menos un parámetro'); return }
     setTipoError('')
     try {
-      const tipo = await createTipo.mutateAsync({ nombre: n, descripcion: descripcion || undefined, tipoCapturaDefecto })
+      const tipo = await createTipo.mutateAsync({ nombre: n, descripcion: descripcion ?? undefined, tipoCapturaDefecto })
       // Guardar todos los parámetros pendientes
       for (const p of pending) {
         await createParam.mutateAsync({
           idTipoEstudioMuestra: tipo.id,
           nombre: p.nombre,
-          unidad: p.unidad || undefined,
+          unidad: p.unidad ?? undefined,
           tipo: p.tipo,
           valorMinMujeres: p.tipo === 'NUMERICO' && p.valorMinMujeres !== '' ? Number(p.valorMinMujeres!) : null,
           valorMaxMujeres: p.tipo === 'NUMERICO' && p.valorMaxMujeres !== '' ? Number(p.valorMaxMujeres!) : null,

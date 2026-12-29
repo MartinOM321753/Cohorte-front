@@ -12,37 +12,37 @@ export function useChartColors() {
 
   return {
     /** Verde IMSS — línea principal / barras primarias */
-    line:    v('--chart-1')              || '#1e4e3a',
+    line:    v('--chart-1')              ?? '#1e4e3a',
     /** Ámbar/ocre — segunda línea */
-    line2:   v('--chart-2')              || '#a87b2c',
+    line2:   v('--chart-2')              ?? '#a87b2c',
     /** Azul — tercera línea */
-    line3:   v('--chart-3')              || '#0f7490',
+    line3:   v('--chart-3')              ?? '#0f7490',
     /** Rojo/cardinal — cuarta línea */
-    line4:   v('--chart-4')              || '#b3261e',
+    line4:   v('--chart-4')              ?? '#b3261e',
     /** Líneas de cuadrícula */
-    grid:    v('--chart-grid')           || '#dbe1de',
+    grid:    v('--chart-grid')           ?? '#dbe1de',
     /** Banda de referencia (fondo) */
-    band:    v('--chart-band')           || '#ecf2ee',
+    band:    v('--chart-band')           ?? '#ecf2ee',
     /** Bordes de la banda de referencia (líneas punteadas) */
-    refLine: v('--chart-line')           || '#1e4e3a',
+    refLine: v('--chart-line')           ?? '#1e4e3a',
     /** Color de error/peligro */
-    danger:  v('--destructive')          || '#b3261e',
+    danger:  v('--destructive')          ?? '#b3261e',
     /** Color de texto secundario atenuado */
-    muted:   v('--muted-foreground')     || '#4a5651',
+    muted:   v('--muted-foreground')     ?? '#4a5651',
     /** Color de éxito */
-    success: v('--status-success-fg')    || '#145c39',
+    success: v('--status-success-fg')    ?? '#145c39',
     /** Color de advertencia */
-    warning: v('--status-warning-fg')    || '#8a560e',
+    warning: v('--status-warning-fg')    ?? '#8a560e',
     /** Color de texto neutro de ejes */
-    ink300:  v('--imss-ink-300')         || '#7d8782',
+    ink300:  v('--imss-ink-300')         ?? '#7d8782',
     /** Color primario del tema */
-    primary: v('--primary')              || '#1e4e3a',
+    primary: v('--primary')              ?? '#1e4e3a',
     /** Fondo del tooltip (popover del tema) */
-    tooltipBg:   v('--popover')            || '#ffffff',
+    tooltipBg:   v('--popover')            ?? '#ffffff',
     /** Texto del tooltip (legible en claro y oscuro) */
-    tooltipText: v('--popover-foreground') || '#14241d',
+    tooltipText: v('--popover-foreground') ?? '#14241d',
     /** Borde del tooltip */
-    border:      v('--border')             || '#dbe1de',
+    border:      v('--border')             ?? '#dbe1de',
   }
 }
 

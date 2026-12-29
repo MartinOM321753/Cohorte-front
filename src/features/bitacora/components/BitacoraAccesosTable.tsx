@@ -100,7 +100,7 @@ export function BitacoraAccesosTable({ data, isLoading, page, onPageChange }: Pr
                   {/* Usuario */}
                   <td className="px-3 py-2.5">
                     <div className="font-medium text-[var(--imss-ink-700)]">
-                      {row.nombreCompleto || row.username || '—'}
+                      {row.nombreCompleto ?? row.username ?? '—'}
                     </div>
                     {row.username && row.nombreCompleto && (
                       <div className="text-[11px] text-[var(--imss-ink-300)]">{row.username}</div>

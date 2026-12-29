@@ -28,7 +28,7 @@ function AccionIcon({ accion, className }: { accion: AccionTubo; className?: str
 
 export function LotesTab() {
   const [uuid, setUuid] = useState('')
-  const { data: carta, isLoading } = useGetCartaFolio(uuid || undefined)
+  const { data: carta, isLoading } = useGetCartaFolio(uuid ?? undefined)
   const asignar = useAsignarPosicionMuestra()
   const queryClient = useQueryClient()
   const [ubicarId, setUbicarId] = useState<number | null>(null)

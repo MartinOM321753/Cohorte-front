@@ -213,7 +213,7 @@ export function FiltrosMuestrasPanel({ filtros, onChange, tiposMuestra }: Props)
                 { valor: 'M', etiqueta: 'Hombre' },
               ].map((opcion) => (
                 <Button
-                  key={opcion.valor || 'ambos'}
+                  key={opcion.valor ?? 'ambos'}
                   type="button"
                   variant={filtros.sexo === opcion.valor ? 'default' : 'outline'}
                   size="sm"

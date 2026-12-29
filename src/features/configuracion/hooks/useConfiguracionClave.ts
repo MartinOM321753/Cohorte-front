@@ -21,7 +21,7 @@ export function useSetConfiguracionClave() {
       qc.invalidateQueries({ queryKey: [KEY, variables.clave] })
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Error al guardar la configuración')
+      toast.error(err?.response?.data?.message ?? 'Error al guardar la configuración')
     },
   })
 }

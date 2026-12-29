@@ -169,7 +169,7 @@ export default function SolicitudesDatosPanel() {
                     <dt className="text-muted-foreground">Correo</dt>
                     <dd className="font-mono">{detalle.email}</dd>
                     <dt className="text-muted-foreground">Teléfono</dt>
-                    <dd>{detalle.telefono || '—'}</dd>
+                    <dd>{detalle.telefono ?? '—'}</dd>
                     <dt className="text-muted-foreground">Correo verificado</dt>
                     <dd>{detalle.correoVerificadoEn ? formatDate(detalle.correoVerificadoEn) : 'Sin registro previo'}</dd>
                   </dl>
@@ -203,8 +203,8 @@ export default function SolicitudesDatosPanel() {
                   <h4 className="text-xs font-semibold uppercase text-muted-foreground mb-2">Origen del contacto</h4>
                   <dl className="grid grid-cols-[140px_1fr] gap-y-1.5 text-sm">
                     <dt className="text-muted-foreground">IP de conexión</dt><dd>{detalle.ipSolicitante}</dd>
-                    <dt className="text-muted-foreground">País de conexión</dt><dd>{detalle.conexionPais || '—'}</dd>
-                    <dt className="text-muted-foreground">Revisión de red</dt><dd>{detalle.conexionProveedor || 'Sin registro previo'}</dd>
+                    <dt className="text-muted-foreground">País de conexión</dt><dd>{detalle.conexionPais ?? '—'}</dd>
+                    <dt className="text-muted-foreground">Revisión de red</dt><dd>{detalle.conexionProveedor ?? 'Sin registro previo'}</dd>
                     <dt className="text-muted-foreground">Ubicación del navegador</dt>
                     <dd>{detalle.ubicacionLatitud != null && detalle.ubicacionLongitud != null ? `${detalle.ubicacionLatitud.toFixed(5)}, ${detalle.ubicacionLongitud.toFixed(5)}` : '—'}</dd>
                     <dt className="text-muted-foreground">Precisión aproximada</dt><dd>{detalle.ubicacionPrecision != null ? `${Math.round(detalle.ubicacionPrecision)} m` : '—'}</dd>

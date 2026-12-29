@@ -175,7 +175,7 @@ function TuboForm({ initial, tipos, onSave, onCancel, loading }: TuboFormProps) 
   const [numAlicuotas, setNumAlicuotas] = useState(String(initial?.numeroAlicuotas ?? '0'))
   const [volumen, setVolumen] = useState(initial?.volumenAlicuota != null ? String(initial.volumenAlicuota) : '')
   const [volumenesSlots, setVolumenesSlots] = useState<string[]>(() => {
-    const n = parseInt(String(initial?.numeroAlicuotas ?? '0')) || 0
+    const n = parseInt(String(initial?.numeroAlicuotas ?? '0')) ?? 0
     const general = initial?.volumenAlicuota != null ? String(initial.volumenAlicuota) : ''
     if (initial?.volumenesAlicuota && initial.volumenesAlicuota.length > 0) {
       return initial.volumenesAlicuota.map((v) => (v != null ? String(v) : general))
@@ -196,7 +196,7 @@ function TuboForm({ initial, tipos, onSave, onCancel, loading }: TuboFormProps) 
   const esAlicuotar = accion === 'ALICUOTAR'
   const esTransferir = accion === 'TRANSFERIR'
   const { data: instituciones = [] } = useGetInstitucionesVisibles({ enabled: esTransferir })
-  const nAlicuotas = parseInt(numAlicuotas) || 0
+  const nAlicuotas = parseInt(numAlicuotas) ?? 0
   const faltaTipoResultante = esAlicuotar && idTipoResultante === ''
   const faltaNum = esAlicuotar && nAlicuotas <= 0
   const faltaVolumen = esAlicuotar && (volumen === '' || !(parseFloat(volumen) > 0))
@@ -206,7 +206,7 @@ function TuboForm({ initial, tipos, onSave, onCancel, loading }: TuboFormProps) 
 
   function cambiarNumAlicuotas(valor: string) {
     setNumAlicuotas(valor)
-    const n = parseInt(valor) || 0
+    const n = parseInt(valor) ?? 0
     setVolumenesSlots((prev) => {
       const arr = [...prev]
       if (n > arr.length) while (arr.length < n) arr.push(volumen)
@@ -376,7 +376,7 @@ function TuboForm({ initial, tipos, onSave, onCancel, loading }: TuboFormProps) 
                       step="0.01"
                       value={volumenesSlots[i] ?? ''}
                       onChange={(e) => cambiarSlot(i, e.target.value)}
-                      placeholder={volumen || '500'}
+                      placeholder={volumen ?? '500'}
                       className="h-8 text-xs"
                     />
                   </div>

@@ -39,7 +39,7 @@ import { DateTimePicker } from '@/components/ui/date-time-picker'
 
 function safeTimeZone(): string {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC'
   } catch {
     return 'UTC'
   }
@@ -89,7 +89,7 @@ function buildDefaults(args: {
       : null
 
   return {
-    pacienteUUID: cita?.pacienteUUID || cita?.paciente?.uuid || args.initialPacienteUUID || '',
+    pacienteUUID: cita?.pacienteUUID ?? cita?.paciente?.uuid ?? args.initialPacienteUUID ?? '',
     fechaCita: start ? toLocalDateTimeInput(start) : toLocalDateTimeInput(new Date()),
     duracionMinutos: cita ? getCitaDurationMinutes(cita) : 150,
     colorHex: cita?.colorHex || COLOR_POR_ESTADO.PROGRAMADA,
@@ -237,7 +237,7 @@ export function CitaIlamyEventForm({
             ? {
                 estadoCita:   data.estadoCita,
                 colorHex:     data.colorHex,
-                motivo:       data.motivo || undefined,
+                motivo:       data.motivo ?? undefined,
                 observaciones: data.observaciones,
               }
             : {
@@ -246,7 +246,7 @@ export function CitaIlamyEventForm({
                 durationMinutes: data.duracionMinutos,
                 colorHex:        data.colorHex,
                 estadoCita:      data.estadoCita,
-                motivo:          data.motivo || undefined,
+                motivo:          data.motivo ?? undefined,
                 observaciones:   data.observaciones,
               },
         },
@@ -263,9 +263,9 @@ export function CitaIlamyEventForm({
         timezone,
         durationMinutes: data.duracionMinutos,
         colorHex: data.colorHex,
-        motivo: data.motivo || undefined,
+        motivo: data.motivo ?? undefined,
         observaciones: data.observaciones,
-        institucionDestinoUUID: data.institucionDestinoUUID || undefined,
+        institucionDestinoUUID: data.institucionDestinoUUID ?? undefined,
       },
       { onSuccess: onClose },
     )
@@ -299,7 +299,7 @@ export function CitaIlamyEventForm({
                   Participante
                 </span>
                 <span className="text-[13px] text-[var(--imss-ink-900)]">
-                  {cita?.paciente?.nombreCompleto || '—'}
+                  {cita?.paciente?.nombreCompleto ?? '—'}
                 </span>
               </div>
             </div>
@@ -495,7 +495,7 @@ export function CitaIlamyEventForm({
                 type="color"
                 className="h-9 w-14 p-1"
                 disabled={isPast}
-                value={watch('colorHex') || '#3b82f6'}
+                value={watch('colorHex') ?? '#3b82f6'}
                 onChange={(e) => setValue('colorHex', e.target.value)}
               />
               <Input

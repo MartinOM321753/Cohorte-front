@@ -44,7 +44,7 @@ export const cambioFaseSchema = z.object({
     .string()
     .trim()
     .min(10, 'Explique el motivo (mínimo 10 caracteres)')
-    .max(500, 'Máximo 500 caracteres'),
+    .max(300, 'Máximo 300 caracteres'),
 })
 
 export type CambioFaseFormData = z.infer<typeof cambioFaseSchema>

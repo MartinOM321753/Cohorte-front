@@ -57,7 +57,7 @@ export function BitacoraPermisosTab() {
 
   const { data: users } = useUsuariosSimple()
   const { data, isLoading } = useBitacoraPermisos({
-    uuid: uuidFilter || undefined,
+    uuid: uuidFilter ?? undefined,
     page,
     size: PAGE_SIZE,
   })

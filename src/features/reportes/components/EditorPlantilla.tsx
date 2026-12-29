@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AlignLeft, ChevronLeft, ChevronRight, Circle, Copy, Diamond, Grid3x3, Image as ImageIcon,
-  Minus, MoveRight, PanelBottom, PanelTop, Plus, Redo2, Ruler, Save, Sparkles,
-  Square, Table, Trash2, Triangle, Type, Undo2, ZoomIn, ZoomOut,
+  AlignLeft, ChevronLeft, ChevronRight, Circle, Copy, Diamond, Grid3x3,
+  Image as ImageIcon, LayoutGrid, Minus, MoveRight, PanelBottom, PanelTop, Plus, Redo2,
+  Ruler, Save, Sparkles, Square, Table, Trash2, Triangle, Type, Undo2, ZoomIn, ZoomOut,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -25,7 +25,7 @@ import { PanelDatos } from './PanelDatos'
 import { PanelPropiedades } from './PanelPropiedades'
 import { SelectorIcono } from './SelectorIcono'
 import type {
-  Banda, DisenoReporte, Elemento, ElementoTabla, FormaFigura, TamanoPagina,
+  Banda, DisenoReporte, Elemento, ElementoGrafica, ElementoTabla, FormaFigura, TamanoPagina,
 } from '../types'
 import {
   COLUMNAS_LISTA,
@@ -77,6 +77,7 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
   const [escalaIndex, setEscalaIndex] = useState(3)
   const [ajusteMm, setAjusteMm] = useState(1)
   const [mostrarGuias, setMostrarGuias] = useState(true)
+  const [cuadriculaMm, setCuadriculaMm] = useState(0)
   /** Dónde caen los elementos nuevos. */
   const [bandaDestino, setBandaDestino] = useState<Banda>('cuerpo')
   const [selectorIcono, setSelectorIcono] = useState(false)
@@ -94,6 +95,7 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
    * que a una que ya estaba puesta se le deja la que tenía.</p>
    */
   const [eligiendoImagen, setEligiendoImagen] = useState<{ id: string; reciente: boolean } | null>(null)
+  const [dialogoGrafica, setDialogoGrafica] = useState<{ clave: string } | null>(null)
 
   // El diseño tal como está en el servidor. Comparar contra esto es lo que dice si
   // hay trabajo sin guardar.
@@ -588,7 +590,7 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
   }
 
   function cambiarAltoBanda(banda: 'encabezado' | 'pie', altoMm: number) {
-    const limpio = Math.max(5, Math.min(120, altoMm || 0))
+    const limpio = Math.max(5, Math.min(120, altoMm ?? 0))
     setDiseno((prev) => {
       const actual = banda === 'encabezado' ? prev.encabezado : prev.pie
       if (!actual) return prev
@@ -768,6 +770,29 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
     })
   }
 
+  function agregarGrafica(campo: CampoReporte) {
+    setDialogoGrafica({ clave: campo.clave })
+  }
+
+  function crearGrafica(config: {
+    clave: string
+    tipoGrafica: ElementoGrafica['tipoGrafica']
+    colorPrimario: string
+    colorSecundario: string
+    mostrarLeyenda: boolean
+    mostrarEjes: boolean
+  }) {
+    const { anchoMm } = medidasDe(diseno)
+    agregar({
+      ...base(),
+      anchoMm: Math.min(80, anchoMm - diseno.margenes.izquierdoMm - diseno.margenes.derechoMm),
+      altoMm: 55,
+      tipo: 'grafica',
+      ...config,
+    })
+    setDialogoGrafica(null)
+  }
+
   // ── Páginas ───────────────────────────────────────────────────────────────
 
   function agregarPagina() {
@@ -945,6 +970,12 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
           activo={mostrarGuias}
           onClick={() => setMostrarGuias(!mostrarGuias)}
         />
+        <Herramienta
+          icono={<LayoutGrid className="h-4 w-4" strokeWidth={1.75} />}
+          rotulo={cuadriculaMm > 0 ? 'Ocultar la cuadrícula' : 'Mostrar cuadrícula de 5 mm'}
+          activo={cuadriculaMm > 0}
+          onClick={() => setCuadriculaMm(cuadriculaMm > 0 ? 0 : 5)}
+        />
 
         <span className="mx-2 h-5 w-px bg-[var(--border)]" />
 
@@ -989,6 +1020,7 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
               escala={escala}
               ajusteMm={ajusteMm}
               mostrarGuias={mostrarGuias}
+              cuadriculaMm={cuadriculaMm}
               onSeleccionar={alSeleccionar}
               onSeleccionarVarios={setSeleccionados}
               onCambiarElemento={cambiarElemento}
@@ -1114,7 +1146,8 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
               <PanelDatos
                 onInsertarEnTexto={insertarEnTexto}
                 onAgregarBloque={agregarBloque}
-              onAgregarLista={agregarLista}
+                onAgregarLista={agregarLista}
+                onAgregarGrafica={agregarGrafica}
               />
             </TabsContent>
           </Tabs>
@@ -1145,9 +1178,16 @@ export function EditorPlantilla({ disenoInicial, guardando, onGuardar, onEstado 
 
       <GaleriaImagenes
         abierto={eligiendoImagen != null}
-        claveActual={imagenEnEspera?.url || undefined}
+        claveActual={imagenEnEspera?.url ?? undefined}
         onCerrar={cerrarGaleria}
         onElegir={ponerImagenElegida}
+      />
+
+      <DialogoNuevaGrafica
+        abierto={dialogoGrafica != null}
+        clave={dialogoGrafica?.clave ?? ''}
+        onCerrar={() => setDialogoGrafica(null)}
+        onCrear={crearGrafica}
       />
 
       <Dialog open={paginaPorEliminar != null} onOpenChange={(a) => !a && setPaginaPorEliminar(null)}>
@@ -1204,5 +1244,141 @@ function Herramienta({ icono, rotulo, onClick, activo, deshabilitado }: {
     >
       {icono}
     </Button>
+  )
+}
+
+const TIPOS_GRAFICA = [
+  { valor: 'barras' as const,  rotulo: 'Barras',      desc: 'Compara valores entre categorías' },
+  { valor: 'lineas' as const,  rotulo: 'Líneas',      desc: 'Muestra tendencia o progresión' },
+  { valor: 'pastel' as const,  rotulo: 'Pastel',      desc: 'Proporción de cada parte en el total' },
+  { valor: 'radar' as const,   rotulo: 'Radar',       desc: 'Perfil multidimensional del participante' },
+]
+
+function DialogoNuevaGrafica({ abierto, clave, onCerrar, onCrear }: {
+  abierto: boolean
+  clave: string
+  onCerrar: () => void
+  onCrear: (config: {
+    clave: string
+    tipoGrafica: ElementoGrafica['tipoGrafica']
+    colorPrimario: string
+    colorSecundario: string
+    mostrarLeyenda: boolean
+    mostrarEjes: boolean
+  }) => void
+}) {
+  const [tipoGrafica, setTipoGrafica] = useState<ElementoGrafica['tipoGrafica']>('barras')
+  const [color1, setColor1] = useState('#378ADD')
+  const [color2, setColor2] = useState('#5DCAA5')
+  const [leyenda, setLeyenda] = useState(true)
+  const [ejes, setEjes] = useState(true)
+
+  return (
+    <Dialog open={abierto} onOpenChange={(o) => !o && onCerrar()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Insertar gráfica</DialogTitle>
+          <DialogDescription>
+            Se grafican los resultados numéricos del bloque seleccionado. Los datos
+            reales del participante se resuelven al emitir el reporte.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-2">
+          <div className="space-y-1.5">
+            <label className="text-[12px] font-medium">Tipo de gráfica</label>
+            <div className="grid grid-cols-2 gap-2">
+              {TIPOS_GRAFICA.map((t) => (
+                <button
+                  key={t.valor}
+                  type="button"
+                  onClick={() => setTipoGrafica(t.valor)}
+                  className={cn(
+                    'rounded-lg border-2 p-3 text-left transition-colors',
+                    tipoGrafica === t.valor
+                      ? 'border-primary bg-primary/5'
+                      : 'border-transparent bg-muted/40 hover:border-muted-foreground/20',
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <MiniGrafica tipo={t.valor} color={color1} />
+                    <div>
+                      <div className="text-[12px] font-medium">{t.rotulo}</div>
+                      <div className="text-[10.5px] text-muted-foreground">{t.desc}</div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <div className="space-y-1">
+              <label className="text-[12px] font-medium">Color primario</label>
+              <div className="flex items-center gap-2">
+                <input type="color" value={color1} onChange={(e) => setColor1(e.target.value)}
+                       className="h-8 w-8 cursor-pointer rounded border" />
+                <Input className="h-8 w-24 text-[12px]" value={color1}
+                       onChange={(e) => setColor1(e.target.value)} />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <label className="text-[12px] font-medium">Color secundario</label>
+              <div className="flex items-center gap-2">
+                <input type="color" value={color2} onChange={(e) => setColor2(e.target.value)}
+                       className="h-8 w-8 cursor-pointer rounded border" />
+                <Input className="h-8 w-24 text-[12px]" value={color2}
+                       onChange={(e) => setColor2(e.target.value)} />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-6">
+            <label className="flex items-center gap-2 text-[12px]">
+              <input type="checkbox" checked={leyenda} onChange={(e) => setLeyenda(e.target.checked)}
+                     className="rounded" />
+              Mostrar leyenda
+            </label>
+            <label className="flex items-center gap-2 text-[12px]">
+              <input type="checkbox" checked={ejes} onChange={(e) => setEjes(e.target.checked)}
+                     className="rounded" />
+              Mostrar ejes
+            </label>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button type="button" variant="ghost" onClick={onCerrar}>Cancelar</Button>
+          <Button type="button" onClick={() => onCrear({
+            clave, tipoGrafica, colorPrimario: color1, colorSecundario: color2,
+            mostrarLeyenda: leyenda, mostrarEjes: ejes,
+          })}>
+            Insertar gráfica
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function MiniGrafica({ tipo, color }: { tipo: ElementoGrafica['tipoGrafica']; color: string }) {
+  return (
+    <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {tipo === 'barras' && (<>
+        <rect x="3" y="16" width="5" height="10" rx="1" fill={color} opacity="0.7" />
+        <rect x="11" y="8" width="5" height="18" rx="1" fill={color} opacity="0.85" />
+        <rect x="19" y="12" width="5" height="14" rx="1" fill={color} opacity="0.7" />
+      </>)}
+      {tipo === 'lineas' && (
+        <polyline points="3,20 10,10 17,15 25,6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {tipo === 'pastel' && (<>
+        <path d="M14,14 L14,3 A11,11 0 0,1 24,18 Z" fill={color} opacity="0.85" />
+        <path d="M14,14 L24,18 A11,11 0 1,1 14,3 Z" fill={color} opacity="0.4" />
+      </>)}
+      {tipo === 'radar' && (
+        <polygon points="14,4 24,11 21,23 7,23 4,11" stroke={color} strokeWidth="1.5" fill={color} fillOpacity="0.2" strokeLinejoin="round" />
+      )}
+    </svg>
   )
 }

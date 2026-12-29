@@ -65,12 +65,12 @@ export function ColorPickerField({ value, onChange }: ColorPickerFieldProps) {
         <div className="flex items-center gap-2">
           <input
             type="color"
-            value={value || '#000000'}
+            value={value ?? '#000000'}
             onChange={(e) => onChange(e.target.value)}
             className="w-8 h-8 rounded cursor-pointer border border-input"
           />
           <span className="text-sm text-muted-foreground font-mono">
-            {value || '—'}
+            {value ?? '—'}
           </span>
         </div>
       )}

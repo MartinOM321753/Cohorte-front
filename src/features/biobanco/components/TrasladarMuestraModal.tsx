@@ -108,7 +108,7 @@ interface TrasladarMuestraModalProps {
 }
 
 export function TrasladarMuestraModal({ open, onOpenChange, muestras, defaultModo = 'TRANSFERENCIA' }: TrasladarMuestraModalProps) {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const myInstitucionId = useAuthStore((s) => s.user?.institucion?.id)
   const puedeCrearColab = useAuthStore((s) => s.hasPermiso('COLABORADORES_CREAR'))
   const prestarMutation = useIniciarPrestamo()
@@ -178,7 +178,7 @@ export function TrasladarMuestraModal({ open, onOpenChange, muestras, defaultMod
         idsMuestras: ids,
         idInstitucionDestino: parseInt(idInstitucionDestino),
         uuidAutoriza: userUuid,
-        motivo, observaciones: obs || undefined, fechaLimite,
+        motivo, observaciones: obs ?? undefined, fechaLimite,
       })
     } else {
       const [tipo, idStr] = destKey.split(':')
@@ -188,7 +188,7 @@ export function TrasladarMuestraModal({ open, onOpenChange, muestras, defaultMod
         idColaborador: tipo === 'COLABORADOR' ? id : undefined,
         idUsuario: tipo === 'USUARIO' ? id : undefined,
         uuidEntrega: userUuid,
-        motivo, observaciones: obs || undefined, fechaLimite,
+        motivo, observaciones: obs ?? undefined, fechaLimite,
       })
     }
   }

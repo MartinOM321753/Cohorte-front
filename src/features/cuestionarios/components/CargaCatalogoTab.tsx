@@ -57,7 +57,7 @@ export function CargaCatalogoTab() {
     if (!archivo || !idTipo) return
     setTrabajando(true)
     try {
-      setPrevia(await previsualizarCatalogo(archivo, Number(idTipo), nombreCatalogo || undefined))
+      setPrevia(await previsualizarCatalogo(archivo, Number(idTipo), nombreCatalogo ?? undefined))
       setCargado(null)
     } catch (e) {
       toast.error(mensajeErrorApi(e, 'No se pudo leer el catalogo'))
@@ -71,7 +71,7 @@ export function CargaCatalogoTab() {
     if (!archivo || !idTipo) return
     setTrabajando(true)
     try {
-      const r = await confirmarCatalogo(archivo, Number(idTipo), nombreCatalogo || undefined)
+      const r = await confirmarCatalogo(archivo, Number(idTipo), nombreCatalogo ?? undefined)
       setCargado(r)
       setPrevia(null)
       toast.success('Catálogo cargado')

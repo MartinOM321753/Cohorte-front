@@ -157,7 +157,7 @@ export default function HorariosConfigPanel() {
       setEditId(null)
     }
     const onError = (err: any) => {
-      setFormError(err?.response?.data?.message || 'Error al guardar')
+      setFormError(err?.response?.data?.message ?? 'Error al guardar')
     }
 
     if (editId !== null) {

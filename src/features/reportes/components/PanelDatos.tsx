@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  BarChartHorizontal, ChevronDown, ChevronRight, Database, Table2, Type,
+  BarChart3, BarChartHorizontal, ChevronDown, ChevronRight, Database, Table2, Type,
 } from 'lucide-react'
 
 import { Input } from '@/components/ui/input'
@@ -16,6 +16,8 @@ interface Props {
   onAgregarBloque: (campo: CampoReporte) => void
   /** Soltarlo como lista con barra de rango, para el reporte del participante. */
   onAgregarLista: (campo: CampoReporte) => void
+  /** Insertar una gráfica con los datos de este bloque. */
+  onAgregarGrafica: (campo: CampoReporte) => void
 }
 
 /**
@@ -58,7 +60,7 @@ interface Grupo {
  * de nombres de parámetros y nada más, y lo que necesita al escribir «hemoglobina»
  * es justamente saber a qué estudio pertenece.</p>
  */
-export function PanelDatos({ onInsertarEnTexto, onAgregarBloque, onAgregarLista }: Props) {
+export function PanelDatos({ onInsertarEnTexto, onAgregarBloque, onAgregarLista, onAgregarGrafica }: Props) {
   const { data: campos, isLoading } = useCamposReporte()
   const [busqueda, setBusqueda] = useState('')
   const [gruposAbiertos, setGruposAbiertos] = useState<Record<string, boolean>>({})
@@ -133,7 +135,7 @@ export function PanelDatos({ onInsertarEnTexto, onAgregarBloque, onAgregarLista 
       {/* Los mismos resultados admiten dos tratos: la tabla del expediente y la
           lista con barra del reporte del participante. Son el mismo dato, así que
           se eligen desde la misma fila en vez de desde dos catálogos. */}
-      {admiteLista(campo) && (
+      {admiteLista(campo) && (<>
         <button
           type="button"
           title="Insertar como lista con barra de rango, para el reporte del participante"
@@ -142,7 +144,15 @@ export function PanelDatos({ onInsertarEnTexto, onAgregarBloque, onAgregarLista 
         >
           <BarChartHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
         </button>
-      )}
+        <button
+          type="button"
+          title="Insertar como gráfica (barras, líneas, pastel o radar)"
+          onClick={() => onAgregarGrafica(campo)}
+          className="shrink-0 self-center rounded-md border border-violet-200 bg-violet-50/60 px-1.5 py-1 text-violet-700 hover:bg-violet-100"
+        >
+          <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.75} />
+        </button>
+      </>)}
     </div>
   )
 

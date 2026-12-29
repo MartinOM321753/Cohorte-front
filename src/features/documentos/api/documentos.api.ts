@@ -163,7 +163,7 @@ async function rethrowBlobError(err: unknown): Promise<never> {
     if (data instanceof Blob) {
       const text = await data.text()
       const json = JSON.parse(text)
-      const msg: string = json?.message || json?.mensaje || ''
+      const msg: string = json?.message ?? json?.mensaje ?? ''
       if (msg) throw new Error(msg)
     }
   } catch (inner) {

@@ -17,7 +17,7 @@ export function useIniciarEnvio() {
       toast.success('Envío masivo iniciado. Se procesará en segundo plano.')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'No se pudo iniciar el envío')
+      toast.error(error.response?.data?.message ?? 'No se pudo iniciar el envío')
     },
   })
 }
@@ -47,7 +47,7 @@ export function useHistorialEnvios(habilitado = true) {
 
 export function useDocumentosDisponibles(uuids: string[], habilitado = true) {
   return useQuery({
-    queryKey: ['envioReportes', 'documentos', ...uuids.sort()],
+    queryKey: ['envioReportes', 'documentos', ...[...uuids].sort((a, b) => a.localeCompare(b))],
     queryFn: () => listarDocumentosDisponibles(uuids),
     enabled: habilitado && uuids.length > 0,
   })

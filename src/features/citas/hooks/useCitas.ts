@@ -42,7 +42,7 @@ export function useCreateCita() {
       toast.success('Cita programada.')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al programar la cita'
+      const message = error.response?.data?.message ?? 'Error al programar la cita'
       toast.error(message)
     },
   })
@@ -62,7 +62,7 @@ export function useUpdateCita() {
       toast.success('Cita actualizada.')
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al actualizar la cita'
+      const message = error.response?.data?.message ?? 'Error al actualizar la cita'
       toast.error(message)
     },
   })

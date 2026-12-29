@@ -182,8 +182,8 @@ function renderSingleLabel(
   _labelH: number,
   idx: number,
 ) {
-  const marginLeft = (form.margenIzquierdoMm || 0) * scale
-  const marginTop = (form.margenSuperiorMm || 0) * scale
+  const marginLeft = (form.margenIzquierdoMm ?? 0) * scale
+  const marginTop = (form.margenSuperiorMm ?? 0) * scale
   const usableW = labelW - marginLeft * 2
 
   const fontNombre = (form.tamanoFuenteNombre || 14) * scale * 0.06
@@ -192,9 +192,9 @@ function renderSingleLabel(
   const codeHeight = form.tipoCodigo === 'CODE_128'
     ? moduloCodigo * scale * 0.8
     : moduloCodigo * scale * 1.2
-  const gapNombre = (form.espaciadoNombre || 0) * scale * 0.12
-  const gapCodigo = (form.espaciadoCodigo || 0) * scale * 0.12
-  const gapEtiqueta = (form.espaciadoEtiqueta || 0) * scale * 0.12
+  const gapNombre = (form.espaciadoNombre ?? 0) * scale * 0.12
+  const gapCodigo = (form.espaciadoCodigo ?? 0) * scale * 0.12
+  const gapEtiqueta = (form.espaciadoEtiqueta ?? 0) * scale * 0.12
 
   const orden = getOrdenElementos(form.disposicion)
   const elements: React.ReactNode[] = []
@@ -378,7 +378,7 @@ function NumInput({
       step={step}
       min={min}
       max={max}
-      value={value || ''}
+      value={value ?? ''}
       placeholder={placeholder}
       onChange={(e) => {
         const raw = e.target.value
@@ -499,12 +499,12 @@ export default function EtiquetasConfigPanel() {
     if (editTarget) {
       updateMutation.mutate(
         { id: editTarget.id, dto: form },
-        { onSuccess: () => setOpenForm(false), onError: (err: any) => setFormError(err?.response?.data?.message || 'Error al actualizar') }
+        { onSuccess: () => setOpenForm(false), onError: (err: any) => setFormError(err?.response?.data?.message ?? 'Error al actualizar') }
       )
     } else {
       createMutation.mutate(form, {
         onSuccess: () => setOpenForm(false),
-        onError: (err: any) => setFormError(err?.response?.data?.message || 'Error al crear'),
+        onError: (err: any) => setFormError(err?.response?.data?.message ?? 'Error al crear'),
       })
     }
   }
@@ -871,13 +871,13 @@ export default function EtiquetasConfigPanel() {
                     <>
                       En Code 128 este valor es la <strong>altura</strong> de las barras: a{' '}
                       {form.dpi || 203} dpi mide{' '}
-                      {((form.moduloCodigo || 0) * 10 * 25.4 / (form.dpi || 203)).toFixed(1)} mm.
+                      {((form.moduloCodigo ?? 0) * 10 * 25.4 / (form.dpi ?? 203)).toFixed(1)} mm.
                       Máximo 60.
                     </>
                   ) : (
                     <>
                       Dots por módulo. A {form.dpi || 203} dpi, cada módulo mide{' '}
-                      {((form.moduloCodigo || 0) * 25.4 / (form.dpi || 203)).toFixed(2)} mm.
+                      {((form.moduloCodigo ?? 0) * 25.4 / (form.dpi ?? 203)).toFixed(2)} mm.
                       {form.tipoCodigo === 'QR_CODE' ? ' Máximo 10 para QR.' : ' Máximo 60.'}
                     </>
                   )}
@@ -901,7 +901,7 @@ export default function EtiquetasConfigPanel() {
                     Dots de la barra angosta; es lo que ensancha el código. A{' '}
                     {form.dpi || 203} dpi, un código de 12 caracteres ocupa{' '}
                     {((11 * 12 + 35) * (form.anchoBarraCodigo || 2) * 25.4 / (form.dpi || 203)).toFixed(1)} mm
-                    de ancho, sobre {((form.anchoMm || 0) - 2 * (form.margenIzquierdoMm || 0)).toFixed(1)} mm
+                    de ancho, sobre {((form.anchoMm ?? 0) - 2 * (form.margenIzquierdoMm ?? 0)).toFixed(1)} mm
                     disponibles. Máximo 10.
                   </p>
                 </div>

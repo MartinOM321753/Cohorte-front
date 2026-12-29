@@ -59,7 +59,7 @@ interface PendingDrop {
 
 function safeTimeZone(): string {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "UTC";
   } catch {
     return "UTC";
   }
@@ -534,7 +534,7 @@ export function CitasIlamyCalendar({ citas, isLoading, onRangeChange }: Props) {
           const duration = getCitaDurationMinutes(cita);
           const endDate = new Date(startDate.getTime() + duration * 60_000);
 
-          const paciente = cita.paciente?.nombreCompleto || "Sin participante";
+          const paciente = cita.paciente?.nombreCompleto ?? "Sin participante";
           const usuario = cita.usuarioAgenda?.nombreCompleto;
           const motivo = cita.motivo;
 

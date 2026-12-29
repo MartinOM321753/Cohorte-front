@@ -128,8 +128,8 @@ export function TipoMuestraAdminPanel() {
     if (!trimmed) return
     const payload = {
       nombre: trimmed,
-      descripcion: tipoForm.descripcion.trim() || undefined,
-      temperaturaAlmacenamiento: tipoForm.temperaturaAlmacenamiento.trim() || undefined,
+      descripcion: tipoForm.descripcion.trim() ?? undefined,
+      temperaturaAlmacenamiento: tipoForm.temperaturaAlmacenamiento.trim() ?? undefined,
       temperatura: tipoForm.temperatura.trim() !== '' ? Number(tipoForm.temperatura) : null,
     }
     if (editingTipoId) {
@@ -192,12 +192,12 @@ export function TipoMuestraAdminPanel() {
     }
     const payload: TuboMuestraRequestDTO = {
       nombre: trimmed,
-      prefijoCodigo: tuboForm.prefijoCodigo.trim() || undefined,
+      prefijoCodigo: tuboForm.prefijoCodigo.trim() ?? undefined,
       numeroAlicuotas: tuboForm.numeroAlicuotas,
       volumenAlicuota: general,
       volumenesAlicuota,
-      unidadVolumen: tuboForm.unidadVolumen || undefined,
-      destinoSugerido: tuboForm.destinoSugerido.trim() || undefined,
+      unidadVolumen: tuboForm.unidadVolumen ?? undefined,
+      destinoSugerido: tuboForm.destinoSugerido.trim() ?? undefined,
       orden: tuboForm.orden,
     }
     if (editingTuboId) {
@@ -555,7 +555,7 @@ function TuboFormFields({ form, onChange }: { form: TuboForm; onChange: (f: Tubo
             min={0}
             placeholder="0 = directo"
             value={form.numeroAlicuotas}
-            onChange={(e) => cambiarNumeroAlicuotas(Math.max(0, Number(e.target.value) || 0))}
+            onChange={(e) => cambiarNumeroAlicuotas(Math.max(0, Number(e.target.value) ?? 0))}
           />
         </div>
         <div className="space-y-1">
@@ -564,7 +564,7 @@ function TuboFormFields({ form, onChange }: { form: TuboForm; onChange: (f: Tubo
             type="number"
             min={0}
             value={form.orden}
-            onChange={(e) => onChange({ ...form, orden: Number(e.target.value) || 0 })}
+            onChange={(e) => onChange({ ...form, orden: Number(e.target.value) ?? 0 })}
           />
         </div>
         <div className="space-y-1">
@@ -627,7 +627,7 @@ function TuboFormFields({ form, onChange }: { form: TuboForm; onChange: (f: Tubo
                   type="number"
                   min={0}
                   step={0.01}
-                  placeholder={form.volumenAlicuota || '0.5'}
+                  placeholder={form.volumenAlicuota ?? '0.5'}
                   value={form.volumenesAlicuota[i] ?? ''}
                   onChange={(e) => cambiarSlot(i, e.target.value)}
                   className="h-8 text-xs"
@@ -636,7 +636,7 @@ function TuboFormFields({ form, onChange }: { form: TuboForm; onChange: (f: Tubo
             ))}
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Cada casilla vacía toma el volumen general ({form.volumenAlicuota || '—'} {form.unidadVolumen}).
+            Cada casilla vacía toma el volumen general ({form.volumenAlicuota ?? '—'} {form.unidadVolumen}).
             Al generar, cada alícuota nace con su volumen; una parcial puede bajar de ahí, nunca pasarse.
           </p>
         </div>

@@ -37,7 +37,7 @@ export function useImportarHistorico() {
       )
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || 'No se pudo enviar el archivo'
+      const message = error.response?.data?.message ?? 'No se pudo enviar el archivo'
       toast.error(message)
     },
   })

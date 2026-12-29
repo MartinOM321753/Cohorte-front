@@ -431,7 +431,7 @@ export function CapturaRapidaEstudiosTab() {
           usuarioRealizaUUID: user.uuid,
           idTipoEstudio: tipo.id,
           fechaEstudio: fecha,
-          observaciones: obs || undefined,
+          observaciones: obs ?? undefined,
           resultados,
         })
       }

@@ -254,13 +254,13 @@ export function UsuarioFormModal({ open, onOpenChange, usuario, lockedRolNombre,
       institucionUuid: formData.institucionUuid,
       persona: {
         nombre: formData.persona.nombre,
-        segundoNombre: formData.persona.segundoNombre || undefined,
+        segundoNombre: formData.persona.segundoNombre ?? undefined,
         apellidoPaterno: formData.persona.apellidoPaterno,
-        apellidoMaterno: formData.persona.apellidoMaterno || undefined,
+        apellidoMaterno: formData.persona.apellidoMaterno ?? undefined,
         fechaNacimiento: formData.persona.fechaNacimiento,
         sexo: formData.persona.sexo,
-        telefono: formData.persona.telefono || undefined,
-        email: formData.persona.email || '',
+        telefono: formData.persona.telefono ?? undefined,
+        email: formData.persona.email ?? '',
       },
     }
 

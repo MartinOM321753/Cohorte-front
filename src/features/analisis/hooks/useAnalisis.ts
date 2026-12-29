@@ -78,6 +78,18 @@ export async function descargarCrudo(request: AgregadoRequest, formato: 'csv' | 
   dispararDescarga(res.data, res.headers['content-disposition'] as string | undefined, `analisis_crudo.${formato}`)
 }
 
+/**
+ * Descarga el reporte estadístico en PDF para la petición dada. Usa el permiso
+ * ANALISIS_EXPORTAR en el backend.
+ */
+export async function descargarReportePdf(request: AgregadoRequest, titulo?: string) {
+  const res = await api.post<Blob>('/analisis/reporte-pdf', request, {
+    params: titulo ? { titulo } : undefined,
+    responseType: 'blob',
+  })
+  dispararDescarga(res.data, res.headers['content-disposition'] as string | undefined, 'reporte-estadistico.pdf')
+}
+
 /** Vistas guardadas del usuario. */
 export function useVistas(opts?: HookOpts) {
   return useQuery<VistaAnalisis[]>({

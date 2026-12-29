@@ -116,7 +116,7 @@ export function DocumentoUploader(props: DocumentoUploaderProps) {
       return
     }
 
-    const desc = descripcion.trim() || undefined
+    const desc = descripcion.trim() ?? undefined
 
     if (props.entidad === 'estudio') {
       estudioMutation.mutate(

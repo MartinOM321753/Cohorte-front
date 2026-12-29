@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Download,
   Eye,
+  Layers,
   History,
   LayoutList,
   Paperclip,
@@ -21,6 +22,7 @@ import {
   Stethoscope,
   TestTube2,
   TrendingUp,
+  Droplets,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -43,6 +45,9 @@ import { useSectionAccess } from '@/hooks/useSectionAccess'
 
 // ── Feature hooks ──────────────────────────────────────────────────────────────
 import { useGetPacienteByUUID, useMiPacienteUuid } from '../hooks/useGetPacientes'
+import { useGetFases, useGetFaseActiva } from '@/features/fases/hooks/useFases'
+import { groupByFase } from '@/features/fases/lib/groupByFase'
+import type { FaseResumen } from '@/types/api'
 import { useLatestSomatometria, useSomatometriaByPaciente } from '@/features/somatometria/hooks/useSomatometria'
 import dayjs from 'dayjs'
 import type { CalendarEvent } from '@ilamy/calendar'
@@ -56,7 +61,7 @@ import {
   useUpdateEstudio,
 } from '@/features/estudios/hooks/useEstudios'
 import { useGetResultadosByPacienteUUID, useCountResultadosByPacienteUUID } from '@/features/estudios/hooks/useExamenes'
-import { useCountMuestrasByPaciente } from '@/features/biobanco/hooks/useBiobanco'
+import { useCountMuestrasByPaciente, useGetMuestrasByPaciente } from '@/features/biobanco/hooks/useBiobanco'
 import { useDocumentosPacienteTipo } from '@/features/documentos/hooks/useDocumentos'
 
 // ── Feature components ─────────────────────────────────────────────────────────
@@ -83,6 +88,7 @@ import type {
   ResultadoEstudioRequestDTO,
   ResultadoEstudioResponse,
   ParametroEstudio,
+  Muestra,
 } from '@/types/api'
 import { ESTADO_CONTACTO_LABELS, MEDIO_CONTACTO_LABELS } from '@/types/api'
 import { emparejarParametro } from '@/features/estudios/lib/emparejarParametro'
@@ -147,6 +153,34 @@ function StatTile({ label, value, sub }: { label: string; value: React.ReactNode
         {value}
       </div>
       {sub && <p className="mt-1 text-[12px] text-[var(--imss-ink-300)]">{sub}</p>}
+    </div>
+  )
+}
+
+// ── Fase helpers ─────────────────────────────────────────────────────────────
+
+function FaseGroupHeader({ fase, isActiva, count }: {
+  fase: FaseResumen | null
+  isActiva: boolean
+  count: number
+}) {
+  return (
+    <div className={cn(
+      'flex items-center gap-2 px-4 py-2.5 border-b border-[var(--border)]',
+      isActiva ? 'bg-[var(--imss-green-50)]' : 'bg-[var(--muted)]',
+    )}>
+      <Layers className="h-3.5 w-3.5 text-[var(--imss-ink-400)]" strokeWidth={1.75} />
+      <span className="text-[12px] font-semibold text-[var(--imss-ink-700)]">
+        {fase ? `${fase.codigo} · ${fase.nombre}` : 'Sin fase'}
+      </span>
+      {isActiva && (
+        <span className="rounded-full bg-[var(--imss-green-500)] px-2 py-px text-[9px] font-bold uppercase tracking-wider text-white">
+          Actual
+        </span>
+      )}
+      <span className="ml-auto text-[11px] text-[var(--imss-ink-300)]">
+        {count} {count === 1 ? 'registro' : 'registros'}
+      </span>
     </div>
   )
 }
@@ -980,10 +1014,12 @@ function CitasCard({
   pacienteUUID,
   onAgendar,
   onEditar,
+  faseActivaId,
 }: {
   pacienteUUID: string
   onAgendar: () => void
   onEditar: (citaUuid: string) => void
+  faseActivaId?: number | null
 }) {
   const canSee = useSectionAccess('citas')
   const { hasPermiso } = useAuthStore()
@@ -1031,76 +1067,85 @@ function CitasCard({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Fecha</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Hora</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Tipo</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Profesional</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Estado</th>
-                  <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.slice(0, 8).map((cita, idx) => {
-                  const tone = estadoTone(cita.estado)
-                  return (
-                    <tr key={cita.citaUuid ?? idx} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--imss-green-50)]">
-                      <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-900)]">
-                        {cita.fecha ? formatDate(cita.fecha, 'dd/MM/yyyy') : '—'}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-500)]">
-                        {cita.fecha ? formatDate(cita.fecha, 'HH:mm') : '—'}
-                      </td>
-                      <td className="px-4 py-2.5 text-[13px] text-[var(--imss-ink-900)]">
-                        <span className="flex flex-wrap items-center gap-1.5">
-                          {cita.tipo || <span className="italic text-[var(--imss-ink-300)]">Cita médica</span>}
-                          <SedeBadge
-                            uuidInstitucion={cita.institucionUuid}
-                            nombreInstitucion={cita.institucionNombre}
-                          />
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 text-[13px] text-[var(--imss-ink-500)]">
-                        {cita.profesional || '—'}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span className={cn(
-                          'inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold',
-                          tone === 'success' && 'bg-[var(--status-success-bg)] text-[var(--status-success-fg)]',
-                          tone === 'danger'  && 'bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]',
-                          tone === 'info'    && 'bg-[var(--status-info-bg)] text-[var(--status-info-fg)]',
-                          tone === 'neutral' && 'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
-                        )}>
-                          {cita.estado === 'No_Asistio' ? 'No asistió' : cita.estado}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => setDetalle(cita)}
-                            className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
-                            title="Ver detalle"
-                          >
-                            <Eye className="h-3 w-3" strokeWidth={1.75} />
-                          </button>
-                          {canEdit && cita.citaUuid && (
-                            <button
-                              onClick={() => onEditar(cita.citaUuid)}
-                              className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
-                              title="Editar cita"
-                            >
-                              <Pencil className="h-3 w-3" strokeWidth={1.75} />
-                            </button>
-                          )}
-                        </div>
-                      </td>
+            {groupByFase(list, (c) => c.fase, faseActivaId).map((group) => (
+              <div key={group.fase?.id ?? 'sin'}>
+                <FaseGroupHeader
+                  fase={group.fase}
+                  isActiva={group.fase?.id === faseActivaId}
+                  count={group.items.length}
+                />
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] bg-[var(--muted)]/50">
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Fecha</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Hora</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Tipo</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Profesional</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Estado</th>
+                      <th className="px-4 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Acciones</th>
                     </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody>
+                    {group.items.map((cita, idx) => {
+                      const tone = estadoTone(cita.estado)
+                      return (
+                        <tr key={cita.citaUuid ?? idx} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--imss-green-50)]">
+                          <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-900)]">
+                            {cita.fecha ? formatDate(cita.fecha, 'dd/MM/yyyy') : '—'}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-500)]">
+                            {cita.fecha ? formatDate(cita.fecha, 'HH:mm') : '—'}
+                          </td>
+                          <td className="px-4 py-2.5 text-[13px] text-[var(--imss-ink-900)]">
+                            <span className="flex flex-wrap items-center gap-1.5">
+                              {cita.tipo || <span className="italic text-[var(--imss-ink-300)]">Cita medica</span>}
+                              <SedeBadge
+                                uuidInstitucion={cita.institucionUuid}
+                                nombreInstitucion={cita.institucionNombre}
+                              />
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 text-[13px] text-[var(--imss-ink-500)]">
+                            {cita.profesional ?? '—'}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <span className={cn(
+                              'inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold',
+                              tone === 'success' && 'bg-[var(--status-success-bg)] text-[var(--status-success-fg)]',
+                              tone === 'danger'  && 'bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]',
+                              tone === 'info'    && 'bg-[var(--status-info-bg)] text-[var(--status-info-fg)]',
+                              tone === 'neutral' && 'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
+                            )}>
+                              {cita.estado === 'No_Asistio' ? 'No asistio' : cita.estado}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                onClick={() => setDetalle(cita)}
+                                className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
+                                title="Ver detalle"
+                              >
+                                <Eye className="h-3 w-3" strokeWidth={1.75} />
+                              </button>
+                              {canEdit && cita.citaUuid && (
+                                <button
+                                  onClick={() => onEditar(cita.citaUuid)}
+                                  className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
+                                  title="Editar cita"
+                                >
+                                  <Pencil className="h-3 w-3" strokeWidth={1.75} />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ))}
           </div>
         )}
       </SectionCard>
@@ -1116,8 +1161,8 @@ function CitasCard({
               {[
                 { label: 'Fecha',       value: detalle.fecha ? formatDate(detalle.fecha, 'dd/MM/yyyy') : '—' },
                 { label: 'Hora',        value: detalle.fecha ? formatDate(detalle.fecha, 'HH:mm') : '—' },
-                { label: 'Tipo',        value: detalle.tipo || 'Cita médica' },
-                { label: 'Profesional', value: detalle.profesional || '—' },
+                { label: 'Tipo',        value: detalle.tipo ?? 'Cita médica' },
+                { label: 'Profesional', value: detalle.profesional ?? '—' },
                 { label: 'Estado',      value: detalle.estado === 'No_Asistio' ? 'No asistió' : detalle.estado },
               ].map(row => (
                 <div key={row.label} className="flex items-center justify-between py-2.5">
@@ -1395,7 +1440,7 @@ function EstudioDetalleDialog({
       usuarioRealizaUUID: estudio.usuarioRealiza?.uuid ?? userUuid,
       idTipoEstudio:     estudio.tipoEstudio?.id ?? 0,
       fechaEstudio:      editFecha,
-      observaciones:     editObs.trim() || undefined,
+      observaciones:     editObs.trim() ?? undefined,
       resultados,
     }
 
@@ -1715,11 +1760,11 @@ function EstudioDetalleDialog({
 }
 
 // ── Estudios card ─────────────────────────────────────────────────────────────
-function EstudiosCard({ pacienteUUID, userUuid, pacienteSoloConsulta }: {
+function EstudiosCard({ pacienteUUID, userUuid, pacienteSoloConsulta, faseActivaId }: {
   pacienteUUID: string
   userUuid: string
-  /** El participante ya no lo gestiona esta institucion: se consulta, no se modifica. */
   pacienteSoloConsulta: boolean
+  faseActivaId?: number | null
 }) {
   const canSee = useSectionAccess('estudios')
   const { hasPermiso } = useAuthStore()
@@ -1803,74 +1848,83 @@ function EstudiosCard({ pacienteUUID, userUuid, pacienteSoloConsulta }: {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Fecha</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Tipo</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Realizó</th>
-                  <th className="px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Parámetros</th>
-                  <th className="px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Adjuntos</th>
-                  <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((estudio) => (
-                  <tr key={estudio.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--imss-green-50)]">
-                    <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-900)]">
-                      {estudio.fechaEstudio ? formatDate(estudio.fechaEstudio, 'dd/MM/yyyy') : '—'}
-                    </td>
-                    <td className="px-4 py-2.5 text-[13px] font-medium text-[var(--imss-ink-900)]">
-                      <span className="flex flex-wrap items-center gap-1.5">
-                        {estudio.tipoEstudio}
-                        <SedeBadge
-                          idInstitucion={estudio.institucionId}
-                          nombreInstitucion={estudio.institucionNombre}
-                        />
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-[13px] text-[var(--imss-ink-500)] max-w-[140px] truncate">{estudio.usuarioRealiza}</td>
-                    <td className="px-4 py-2.5 text-center">
-                      <span className="inline-flex items-center justify-center rounded-full bg-[var(--muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--imss-ink-500)]">
-                        {estudio.cantidadResultados ?? '—'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-center">
-                      <span className="inline-flex items-center justify-center rounded-full bg-[var(--muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--imss-ink-500)]">
-                        {estudio.cantidadAdjuntos ?? 0}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => openView(estudio.id)}
-                          className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
-                          title="Ver resultados"
-                        >
-                          <Eye className="h-3 w-3" strokeWidth={1.75} />
-                        </button>
-                        <button
-                          onClick={() => setDocsId(estudio.id)}
-                          className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
-                          title="Ver documentos adjuntos"
-                        >
-                          <Paperclip className="h-3 w-3" strokeWidth={1.75} />
-                        </button>
-                        {puedeEditarEstudio(estudio.institucionId) && (
-                          <button
-                            onClick={() => openEdit(estudio.id)}
-                            className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
-                            title="Editar estudio"
-                          >
-                            <Pencil className="h-3 w-3" strokeWidth={1.75} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {groupByFase(list, (e) => e.fase, faseActivaId).map((group) => (
+              <div key={group.fase?.id ?? 'sin'}>
+                <FaseGroupHeader
+                  fase={group.fase}
+                  isActiva={group.fase?.id === faseActivaId}
+                  count={group.items.length}
+                />
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] bg-[var(--muted)]/50">
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Fecha</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Tipo</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Realizó</th>
+                      <th className="px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Parámetros</th>
+                      <th className="px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Adjuntos</th>
+                      <th className="px-4 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.items.map((estudio) => (
+                      <tr key={estudio.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--imss-green-50)]">
+                        <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-900)]">
+                          {estudio.fechaEstudio ? formatDate(estudio.fechaEstudio, 'dd/MM/yyyy') : '—'}
+                        </td>
+                        <td className="px-4 py-2.5 text-[13px] font-medium text-[var(--imss-ink-900)]">
+                          <span className="flex flex-wrap items-center gap-1.5">
+                            {estudio.tipoEstudio}
+                            <SedeBadge
+                              idInstitucion={estudio.institucionId}
+                              nombreInstitucion={estudio.institucionNombre}
+                            />
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-[13px] text-[var(--imss-ink-500)] max-w-[140px] truncate">{estudio.usuarioRealiza}</td>
+                        <td className="px-4 py-2.5 text-center">
+                          <span className="inline-flex items-center justify-center rounded-full bg-[var(--muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--imss-ink-500)]">
+                            {estudio.cantidadResultados ?? '—'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-center">
+                          <span className="inline-flex items-center justify-center rounded-full bg-[var(--muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--imss-ink-500)]">
+                            {estudio.cantidadAdjuntos ?? 0}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              onClick={() => openView(estudio.id)}
+                              className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
+                              title="Ver resultados"
+                            >
+                              <Eye className="h-3 w-3" strokeWidth={1.75} />
+                            </button>
+                            <button
+                              onClick={() => setDocsId(estudio.id)}
+                              className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
+                              title="Ver documentos adjuntos"
+                            >
+                              <Paperclip className="h-3 w-3" strokeWidth={1.75} />
+                            </button>
+                            {puedeEditarEstudio(estudio.institucionId) && (
+                              <button
+                                onClick={() => openEdit(estudio.id)}
+                                className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
+                                title="Editar estudio"
+                              >
+                                <Pencil className="h-3 w-3" strokeWidth={1.75} />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
           </div>
         )}
       </SectionCard>
@@ -1905,9 +1959,11 @@ function EstudiosCard({ pacienteUUID, userUuid, pacienteSoloConsulta }: {
 function ExamenesCard({
   pacienteUUID,
   pacienteSexo,
+  faseActivaId,
 }: {
   pacienteUUID: string
   pacienteSexo?: 'M' | 'F' | null
+  faseActivaId?: number | null
 }) {
   const canSee = useSectionAccess('examenes')
   const { hasPermiso } = useAuthStore()
@@ -1961,67 +2017,76 @@ function ExamenesCard({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Examen</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Resultado</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Unidad</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Rango ref. ({sexColLabel})</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Estado</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Fecha</th>
-                  <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((r) => {
-                  const tone = rangeStatus(r)
-                  return (
-                    <tr key={r.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--imss-green-50)]">
-                      <td className="px-4 py-2.5 text-[13px] font-medium text-[var(--imss-ink-900)]">{r.examen.nombreExamen}</td>
-                      <td className={cn(
-                        'px-4 py-2.5 font-mono text-[13px] font-semibold',
-                        tone === 'success' ? 'text-[var(--status-success-fg)]'
-                          : tone === 'danger' ? 'text-[var(--status-danger-fg)]'
-                          : 'text-[var(--imss-ink-900)]'
-                      )}>
-                        {r.valorObtenido}
-                      </td>
-                      <td className="px-4 py-2.5 text-[12px] text-[var(--imss-ink-400)]">
-                        {r.examen.unidad || '—'}
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-500)]">
-                        {rangeLabel(r)}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span className={cn(
-                          'inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold',
-                          tone === 'success' && 'bg-[var(--status-success-bg)] text-[var(--status-success-fg)]',
-                          tone === 'danger'  && 'bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]',
-                          tone === 'neutral' && 'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
-                        )}>
-                          {tone === 'success' ? 'En rango' : tone === 'danger' ? 'Fuera de rango' : 'Sin referencia'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-500)]">
-                        {r.fechaResultado ? formatDate(r.fechaResultado, 'dd/MM/yyyy') : '—'}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => setDetalle(r)}
-                            className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
-                            title="Ver detalle"
-                          >
-                            <Eye className="h-3 w-3" strokeWidth={1.75} />
-                          </button>
-                        </div>
-                      </td>
+            {groupByFase(list, (r) => r.fase, faseActivaId).map((group) => (
+              <div key={group.fase?.id ?? 'sin'}>
+                <FaseGroupHeader
+                  fase={group.fase}
+                  isActiva={group.fase?.id === faseActivaId}
+                  count={group.items.length}
+                />
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] bg-[var(--muted)]/50">
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Examen</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Resultado</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Unidad</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Rango ref. ({sexColLabel})</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Estado</th>
+                      <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Fecha</th>
+                      <th className="px-4 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Acciones</th>
                     </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody>
+                    {group.items.map((r) => {
+                      const tone = rangeStatus(r)
+                      return (
+                        <tr key={r.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--imss-green-50)]">
+                          <td className="px-4 py-2.5 text-[13px] font-medium text-[var(--imss-ink-900)]">{r.examen.nombreExamen}</td>
+                          <td className={cn(
+                            'px-4 py-2.5 font-mono text-[13px] font-semibold',
+                            tone === 'success' ? 'text-[var(--status-success-fg)]'
+                              : tone === 'danger' ? 'text-[var(--status-danger-fg)]'
+                              : 'text-[var(--imss-ink-900)]'
+                          )}>
+                            {r.valorObtenido}
+                          </td>
+                          <td className="px-4 py-2.5 text-[12px] text-[var(--imss-ink-400)]">
+                            {r.examen.unidad ?? '—'}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-500)]">
+                            {rangeLabel(r)}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <span className={cn(
+                              'inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold',
+                              tone === 'success' && 'bg-[var(--status-success-bg)] text-[var(--status-success-fg)]',
+                              tone === 'danger'  && 'bg-[var(--status-danger-bg)] text-[var(--status-danger-fg)]',
+                              tone === 'neutral' && 'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]',
+                            )}>
+                              {tone === 'success' ? 'En rango' : tone === 'danger' ? 'Fuera de rango' : 'Sin referencia'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-500)]">
+                            {r.fechaResultado ? formatDate(r.fechaResultado, 'dd/MM/yyyy') : '—'}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                onClick={() => setDetalle(r)}
+                                className="flex h-6 w-6 items-center justify-center rounded text-[var(--imss-ink-400)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
+                                title="Ver detalle"
+                              >
+                                <Eye className="h-3 w-3" strokeWidth={1.75} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ))}
           </div>
         )}
       </SectionCard>
@@ -2050,7 +2115,7 @@ function ExamenesCard({
                       {tone === 'success' ? 'En rango' : tone === 'danger' ? 'Fuera de rango' : 'Sin referencia'}
                     </span>
                   )},
-                  { label: 'Observaciones', value: detalle.observaciones || '—' },
+                  { label: 'Observaciones', value: detalle.observaciones ?? '—' },
                   { label: 'Fecha',    value: formatDate(detalle.fechaResultado, 'dd/MM/yyyy') },
                 ].map((row, i) => (
                   <div key={i} className="flex items-center justify-between py-2.5 gap-2">
@@ -2111,10 +2176,11 @@ function PerfilLaboratorioCard({
         {latestByExam.map((r) => {
           const minRef = s === 'F' ? r.examen.valorMinMujeres : r.examen.valorMinHombres
           const maxRef = s === 'F' ? r.examen.valorMaxMujeres : r.examen.valorMaxHombres
-          const hasRange = minRef != null && maxRef != null
+          const hasAnyRange = minRef != null || maxRef != null
+          const hasBothBounds = minRef != null && maxRef != null
 
           // Gauge scale: include ref range + actual value with comfortable padding
-          const allNums = [r.valorObtenido, ...(hasRange ? [minRef!, maxRef!] : [])]
+          const allNums = [r.valorObtenido, ...(minRef != null ? [minRef] : []), ...(maxRef != null ? [maxRef] : [])]
           const dataMin = Math.min(...allNums)
           const dataMax = Math.max(...allNums)
           const pad = (dataMax - dataMin) * 0.25 || dataMax * 0.2 || 10
@@ -2126,11 +2192,10 @@ function PerfilLaboratorioCard({
             Math.max(0, Math.min(100, ((v - gaugeMin) / span) * 100))
 
           const dotPct = toPercent(r.valorObtenido)
-          const bandMinPct = hasRange ? toPercent(minRef!) : null
-          const bandMaxPct = hasRange ? toPercent(maxRef!) : null
 
-          const inRange = hasRange
-            ? r.valorObtenido >= minRef! && r.valorObtenido <= maxRef!
+          const inRange = hasAnyRange
+            ? (minRef != null ? r.valorObtenido >= minRef : true) &&
+              (maxRef != null ? r.valorObtenido <= maxRef : true)
             : null
           const dotColor =
             inRange === true
@@ -2139,6 +2204,14 @@ function PerfilLaboratorioCard({
               ? 'var(--status-danger-fg)'
               : 'var(--imss-ink-400)'
 
+          const rangeLabel = hasBothBounds
+            ? `${minRef} – ${maxRef}`
+            : minRef != null
+              ? `≥ ${minRef}`
+              : maxRef != null
+                ? `≤ ${maxRef}`
+                : null
+
           return (
             <div key={r.id} className="flex items-center gap-3">
               {/* Exam name */}
@@ -2146,9 +2219,9 @@ function PerfilLaboratorioCard({
                 <p className="truncate text-[12px] font-medium text-[var(--imss-ink-900)]" title={r.examen.nombreExamen}>
                   {r.examen.nombreExamen}
                 </p>
-                {hasRange && (
+                {rangeLabel && (
                   <p className="text-[10px] text-[var(--imss-ink-300)]">
-                    {minRef} – {maxRef}
+                    {rangeLabel}
                     {r.examen.unidad ? ` ${r.examen.unidad}` : ''}
                   </p>
                 )}
@@ -2158,12 +2231,35 @@ function PerfilLaboratorioCard({
               <div className="relative flex-1">
                 <div className="relative h-2 w-full overflow-visible rounded-full bg-[var(--muted)]">
                   {/* Reference band */}
-                  {hasRange && bandMinPct != null && bandMaxPct != null && (
+                  {hasBothBounds && (
                     <div
                       className="absolute h-full rounded-full"
                       style={{
-                        left: `${Math.max(0, bandMinPct)}%`,
-                        width: `${Math.min(100, bandMaxPct) - Math.max(0, bandMinPct)}%`,
+                        left: `${Math.max(0, toPercent(minRef!))}%`,
+                        width: `${Math.min(100, toPercent(maxRef!)) - Math.max(0, toPercent(minRef!))}%`,
+                        backgroundColor: '#1a5e3e',
+                        opacity: 0.18,
+                      }}
+                    />
+                  )}
+                  {/* Single-bound band: from edge to the limit */}
+                  {!hasBothBounds && minRef != null && (
+                    <div
+                      className="absolute h-full rounded-r-full"
+                      style={{
+                        left: `${Math.max(0, toPercent(minRef))}%`,
+                        width: `${100 - Math.max(0, toPercent(minRef))}%`,
+                        backgroundColor: '#1a5e3e',
+                        opacity: 0.18,
+                      }}
+                    />
+                  )}
+                  {!hasBothBounds && maxRef != null && (
+                    <div
+                      className="absolute h-full rounded-l-full"
+                      style={{
+                        left: '0%',
+                        width: `${Math.min(100, toPercent(maxRef))}%`,
                         backgroundColor: '#1a5e3e',
                         opacity: 0.18,
                       }}
@@ -2202,18 +2298,112 @@ function PerfilLaboratorioCard({
   )
 }
 
+// ── Muestras card ────────────────────────────────────────────────────────────
+function MuestrasCard({
+  pacienteUUID,
+  faseActivaId,
+}: {
+  pacienteUUID: string
+  faseActivaId?: number | null
+}) {
+  const canSee = useSectionAccess('muestrasBiobanco')
+  const navigate = useNavigate()
+  const { data: muestras = [], isLoading } = useGetMuestrasByPaciente(canSee ? pacienteUUID : '')
+
+  if (!canSee) return null
+
+  const list = Array.isArray(muestras) ? (muestras as Muestra[]) : []
+
+  return (
+    <SectionCard
+      title="Muestras en biobanco"
+      action={
+        <button
+          className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--imss-ink-500)] hover:bg-[var(--imss-green-50)] hover:text-[var(--imss-green-700)]"
+          onClick={() => navigate(`/biobanco?paciente=${pacienteUUID}`)}
+          title="Ver en biobanco"
+        >
+          <Eye className="h-3.5 w-3.5" strokeWidth={1.75} />
+        </button>
+      }
+    >
+      {isLoading ? (
+        <div className="p-4 space-y-2">
+          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
+        </div>
+      ) : list.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 py-8 text-[var(--imss-ink-300)]">
+          <Droplets className="h-8 w-8 opacity-30" strokeWidth={1.5} />
+          <p className="text-[13px]">Sin muestras registradas</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          {groupByFase(list, (m) => m.fase, faseActivaId).map((group) => (
+            <div key={group.fase?.id ?? 'sin'}>
+              <FaseGroupHeader
+                fase={group.fase}
+                isActiva={group.fase?.id === faseActivaId}
+                count={group.items.length}
+              />
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--border)] bg-[var(--muted)]/50">
+                    <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Etiqueta</th>
+                    <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Fecha recolección</th>
+                    <th className="px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Volumen</th>
+                    <th className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--imss-ink-500)]">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.items.map((m) => (
+                    <tr key={m.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--imss-green-50)]">
+                      <td className="px-4 py-2.5 font-mono text-[12px] font-medium text-[var(--imss-ink-900)]">
+                        {m.etiqueta}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[12px] text-[var(--imss-ink-500)]">
+                        {m.fechaRecoleccion ? formatDate(m.fechaRecoleccion, 'dd/MM/yyyy') : '—'}
+                      </td>
+                      <td className="px-4 py-2.5 text-center text-[12px] text-[var(--imss-ink-500)]">
+                        {m.valor != null ? `${m.valor} ${m.unidad ?? ''}`.trim() : '—'}
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <span className={cn(
+                          'inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold',
+                          m.activo
+                            ? 'bg-[var(--status-success-bg)] text-[var(--status-success-fg)]'
+                            : 'bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]'
+                        )}>
+                          {m.estadoMuestra ?? (m.activo ? 'Activa' : 'Baja')}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+      )}
+    </SectionCard>
+  )
+}
+
 // ── Documentos card ───────────────────────────────────────────────────────────
 function DocumentosCard({
   pacienteUUID,
   onSubir,
+  fases,
+  faseActivaId,
 }: {
   pacienteUUID: string
   onSubir: () => void
+  fases?: Array<{ id: number; codigo: string; nombre: string }> | null
+  faseActivaId?: number | null
 }) {
   const canSee = useSectionAccess('documentos')
   const { hasPermiso } = useAuthStore()
   const canEdit = hasPermiso('DOCUMENTOS_SUBIR')
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
 
   const { data: consentimientos = [], isLoading: loadingCons } = useDocumentosPacienteTipo(
     pacienteUUID, 'CONSENTIMIENTO', { enabled: canSee && !!pacienteUUID }
@@ -2281,16 +2471,43 @@ function DocumentosCard({
         <div className="p-4 space-y-2">
           {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}
         </div>
-      ) : (
-        <div className="p-4">
-          <DocumentoList
-            documentos={allDocs}
-            showTipoBadge
-            canDelete={false}
-            emptyMessage="Sin documentos registrados"
-          />
+      ) : allDocs.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 py-8 text-[var(--imss-ink-300)]">
+          <Paperclip className="h-8 w-8 opacity-30" strokeWidth={1.5} />
+          <p className="text-[13px]">Sin documentos registrados</p>
         </div>
-      )}
+      ) : (() => {
+        const faseLookup = new Map((fases ?? []).map((f) => [f.codigo, f]))
+        const getFaseFromDoc = (doc: DocumentoResponseDTO): FaseResumen | null => {
+          const match = doc.etiqueta?.match(/\/([A-Z]\d+)$/)
+          if (!match) return null
+          const codigo = match[1]
+          const f = faseLookup.get(codigo)
+          return f ? { id: f.id, codigo: f.codigo, nombre: f.nombre } : { id: 0, codigo, nombre: codigo }
+        }
+        const groups = groupByFase(allDocs, getFaseFromDoc, faseActivaId)
+        return (
+          <div>
+            {groups.map((group) => (
+              <div key={group.fase?.id ?? 'sin'}>
+                <FaseGroupHeader
+                  fase={group.fase}
+                  isActiva={group.fase?.id === faseActivaId}
+                  count={group.items.length}
+                />
+                <div className="p-4">
+                  <DocumentoList
+                    documentos={group.items}
+                    showTipoBadge
+                    canDelete={false}
+                    emptyMessage=""
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      })()}
     </SectionCard>
   )
 }
@@ -2310,7 +2527,7 @@ export default function ExpedientePacientePage() {
   const stateUuid: string = (location.state as { uuid?: string } | null)?.uuid ?? ''
   const [emitirAbierto, setEmitirAbierto] = useState(false)
   const { hasPermiso } = useAuthStore()
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
 
   // El expediente se reutiliza para el propio participante, que no emite reportes
   // de sí mismo. Sin esta condición el botón salía para todos.
@@ -2318,7 +2535,7 @@ export default function ExpedientePacientePage() {
   const puedeVerCualquierPaciente = hasPermiso('PACIENTES_ACCEDER') || hasPermiso('PACIENTES_LOOKUP')
   const necesitaUuidPropio = !stateUuid && !puedeVerCualquierPaciente
   const { data: miUuid, isLoading: resolviendoUuidPropio } = useMiPacienteUuid({ enabled: necesitaUuidPropio })
-  const uuid: string = stateUuid || miUuid || ''
+  const uuid: string = stateUuid ?? miUuid ?? ''
 
   const { data: paciente, isLoading, isError } = useGetPacienteByUUID(uuid)
 
@@ -2371,7 +2588,7 @@ export default function ExpedientePacientePage() {
   const canSeeExamenes   = useSectionAccess('examenes')
   const canSeeMuestras   = useSectionAccess('muestrasBiobanco')
 
-  const { data: citas = [] }    = useCitasResumenByPaciente(uuid || '', { enabled: canSeeCitas && !!uuid })
+  const { data: citas = [] }    = useCitasResumenByPaciente(uuid ?? '', { enabled: canSeeCitas && !!uuid })
   const { data: estudios = [] } = useGetEstudiosByPaciente(canSeeEstudios ? uuid : null)
   const { data: docsC = [] }    = useDocumentosPacienteTipo(uuid, 'CONSENTIMIENTO', { enabled: canSeeDocs && !!uuid })
   const { data: docsQ1 = [] }   = useDocumentosPacienteTipo(uuid, 'CUESTIONARIO_GENERAL', { enabled: canSeeDocs && !!uuid })
@@ -2380,6 +2597,9 @@ export default function ExpedientePacientePage() {
   const { data: docsQ4 = [] }   = useDocumentosPacienteTipo(uuid, 'CUESTIONARIO_AGES', { enabled: canSeeDocs && !!uuid })
   const { data: docsG = [] }    = useDocumentosPacienteTipo(uuid, 'GENERAL',        { enabled: canSeeDocs && !!uuid })
   const { data: resultados = [] } = useGetResultadosByPacienteUUID(uuid || null)
+  const { data: faseActiva } = useGetFaseActiva()
+  const { data: todasLasFases = [] } = useGetFases()
+  const faseActivaId = faseActiva?.id ?? null
 
   // Counts via lean endpoints — no need to load all data again
   const { data: examenesCount = 0 } = useCountResultadosByPacienteUUID(
@@ -2562,7 +2782,7 @@ export default function ExpedientePacientePage() {
                 <div key={row.label} className="flex items-center justify-between py-2.5">
                   <span className="text-[12px] text-[var(--imss-ink-300)]">{row.label}</span>
                   <span className={cn('text-[13px] font-medium text-[var(--imss-ink-900)]', row.mono && 'font-mono text-[12px]')}>
-                    {row.value || '—'}
+                    {row.value ?? '—'}
                   </span>
                 </div>
               ))}
@@ -2602,7 +2822,7 @@ export default function ExpedientePacientePage() {
                   <div key={row.label} className="flex items-center justify-between py-2.5">
                     <span className="text-[12px] text-[var(--imss-ink-300)]">{row.label}</span>
                     <span className="text-[13px] font-medium text-[var(--imss-ink-900)] text-right">
-                      {row.value || '—'}
+                      {row.value ?? '—'}
                     </span>
                   </div>
                 ))}
@@ -2649,14 +2869,16 @@ export default function ExpedientePacientePage() {
             pacienteUUID={uuid}
             onAgendar={() => { setCitaEditEvent(null); setCitaModalOpen(true) }}
             onEditar={handleEditarCita}
+            faseActivaId={faseActivaId}
           />
-          <EstudiosCard pacienteUUID={uuid} userUuid={userUuid} pacienteSoloConsulta={!!paciente.soloConsulta} />
-          <ExamenesCard pacienteUUID={uuid} pacienteSexo={paciente.persona.sexo} />
-         
-         
+          <EstudiosCard pacienteUUID={uuid} userUuid={userUuid} pacienteSoloConsulta={!!paciente.soloConsulta} faseActivaId={faseActivaId} />
+          <ExamenesCard pacienteUUID={uuid} pacienteSexo={paciente.persona.sexo} faseActivaId={faseActivaId} />
+          <MuestrasCard pacienteUUID={uuid} faseActivaId={faseActivaId} />
           <DocumentosCard
             pacienteUUID={uuid}
             onSubir={() => setDocUploaderOpen(true)}
+            fases={todasLasFases}
+            faseActivaId={faseActivaId}
           />
         </div>
       </div>

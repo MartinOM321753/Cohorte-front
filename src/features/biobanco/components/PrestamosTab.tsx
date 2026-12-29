@@ -483,7 +483,7 @@ export function PrestamosTab() {
     return opts
   })()
 
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
 
   const isPending =
     confirmarRecepcionMutation.isPending ||
@@ -518,7 +518,7 @@ export function PrestamosTab() {
           idTraslado: actionTrasladoId,
           data: {
             uuidInicia: userUuid,
-            observaciones: obsText || undefined,
+            observaciones: obsText ?? undefined,
             idsAlicuotasDevolver: idsDevolver,
             idInstitucionDestinoDevolucion: destinoDevolucionId ?? undefined,
           },
@@ -534,7 +534,7 @@ export function PrestamosTab() {
       } else if (actionType === 'confirmar-devolucion') {
         await confirmarDevolucionMutation.mutateAsync({
           idTraslado: actionTrasladoId,
-          data: { uuidConfirma: userUuid, observaciones: obsText || undefined },
+          data: { uuidConfirma: userUuid, observaciones: obsText ?? undefined },
         })
       }
       handleCancelAction()

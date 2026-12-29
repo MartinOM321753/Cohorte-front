@@ -68,8 +68,8 @@ export function RefrigeradorFormModal({ open, onOpenChange, refrigerador }: Refr
           codigo: source.codigo,
           nombre: source.nombre,
           temperatura: source.temperatura ?? ('' as unknown as number),
-          marca: source.marca || '',
-          modelo: source.modelo || '',
+          marca: source.marca ?? '',
+          modelo: source.modelo ?? '',
         })
       } else {
         reset(DEFAULT_VALUES)
@@ -87,10 +87,10 @@ export function RefrigeradorFormModal({ open, onOpenChange, refrigerador }: Refr
     try {
       const submitData = {
         ...data,
-        codigo: data.codigo || '',
+        codigo: data.codigo ?? '',
         temperatura: data.temperatura,
-        marca: data.marca || '',
-        modelo: data.modelo || '',
+        marca: data.marca ?? '',
+        modelo: data.modelo ?? '',
       }
       if (isEditing && refrigerador) {
         await updateRefrigeradorMutation.mutateAsync({ id: refrigerador.id, data: submitData })

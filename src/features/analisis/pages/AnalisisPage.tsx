@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/authStore'
 import {
   descargarAgregadoCsv,
   descargarCrudo,
+  descargarReportePdf,
   useAgregado,
   useInstitucionesAlcance,
   useMetricas,
@@ -33,7 +34,7 @@ export default function AnalisisPage() {
   const { data: metricas = [], isLoading, isError } = useMetricas()
   const { data: instituciones = [] } = useInstitucionesAlcance()
   const [busqueda, setBusqueda] = useState('')
-  const [seleccion, setSeleccion] = useState<Metrica | null>(null)
+  const [seleccionadas, setSeleccionadas] = useState<Metrica[]>([])
 
   // Estado de análisis, compartido entre filtros y vistas (vive en la página).
   const [agregacion, setAgregacion] = useState<Agregacion>('RESUMEN')
@@ -51,16 +52,27 @@ export default function AnalisisPage() {
       return n
     })
 
-  // Selecciona una métrica y ajusta la agregación por defecto según su tipo.
-  const elegirMetrica = (m: Metrica) => {
-    setSeleccion(m)
-    setAgregacion(m.tipo === 'NUMERICO' ? 'RESUMEN' : 'FRECUENCIA')
+  // Primera métrica seleccionada (para la cabecera y la compatibilidad).
+  const seleccion = seleccionadas[0] ?? null
+
+  // Click simple = reemplaza selección; Ctrl/Cmd+click = añade/quita.
+  const elegirMetrica = (m: Metrica, multi?: boolean) => {
+    if (multi) {
+      setSeleccionadas((prev) =>
+        prev.some((x) => x.clave === m.clave)
+          ? prev.filter((x) => x.clave !== m.clave)
+          : [...prev, m],
+      )
+    } else {
+      setSeleccionadas([m])
+      setAgregacion(m.tipo === 'NUMERICO' ? 'RESUMEN' : 'FRECUENCIA')
+    }
   }
 
   // Petición de agregado actual, reutilizada por la gráfica y por la exportación.
   const request: AgregadoRequest = useMemo(
-    () => ({ metricas: seleccion ? [seleccion.clave] : [], dimensiones, agregacion, granularidad, filtros }),
-    [seleccion, dimensiones, agregacion, granularidad, filtros],
+    () => ({ metricas: seleccionadas.map((m) => m.clave), dimensiones, agregacion, granularidad, filtros }),
+    [seleccionadas, dimensiones, agregacion, granularidad, filtros],
   )
 
   // Configuración actual (para guardar como vista) y carga de una vista guardada.
@@ -70,7 +82,7 @@ export default function AnalisisPage() {
 
   const cargarVista = (c: ConfigVista) => {
     const m = metricas.find((x) => x.clave === c.metricaClave)
-    if (m) setSeleccion(m)
+    if (m) setSeleccionadas([m])
     setAgregacion(c.agregacion)
     setDimensiones(c.dimensiones)
     setFiltros(c.filtros)
@@ -146,7 +158,7 @@ export default function AnalisisPage() {
                 const abierto =
                   busqueda.trim() !== '' ||
                   expandidos.has(grupo) ||
-                  items.some((i) => i.clave === seleccion?.clave)
+                  items.some((i) => seleccionadas.some((s) => s.clave === i.clave))
                 return (
                   <div key={grupo} className="overflow-hidden rounded-xl border bg-card shadow-sm">
                     <button
@@ -167,12 +179,12 @@ export default function AnalisisPage() {
                     {abierto ? (
                       <div className="flex flex-col gap-0.5 px-2 pb-2.5">
                         {items.map((m) => {
-                          const activo = seleccion?.clave === m.clave
+                          const activo = seleccionadas.some((s) => s.clave === m.clave)
                           return (
                             <button
                               key={m.clave}
                               type="button"
-                              onClick={() => elegirMetrica(m)}
+                              onClick={(e) => elegirMetrica(m, e.ctrlKey || e.metaKey)}
                               className={cn(
                                 'flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[14px] transition-colors',
                                 activo
@@ -212,6 +224,15 @@ export default function AnalisisPage() {
                 <p className="px-1 text-[13px] text-muted-foreground">Sin coincidencias.</p>
               ) : null}
             </div>
+            {seleccionadas.length > 1 ? (
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {seleccionadas.length} variables seleccionadas
+              </p>
+            ) : (
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Ctrl+clic para comparar varias
+              </p>
+            )}
           </div>
 
           {/* ── Área principal: métrica + controles + filtros + gráfica ── */}
@@ -285,6 +306,15 @@ function BotonExportar({
       setOcupado(false)
     }
   }
+  const pdf = async () => {
+    setOcupado(true)
+    try {
+      await descargarReportePdf(request, seleccion?.etiqueta)
+      setAbierto(false)
+    } finally {
+      setOcupado(false)
+    }
+  }
   const crudo = async (formato: 'csv' | 'xlsx') => {
     setOcupado(true)
     try {
@@ -307,11 +337,14 @@ function BotonExportar({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-56 p-1.5">
-        {puedeExportar ? (
+        {puedeExportar ? (<>
           <ItemMenu onClick={agregado} disabled={esCorrelacion}>
             Resumen agregado (CSV)
           </ItemMenu>
-        ) : null}
+          <ItemMenu onClick={pdf} disabled={esCorrelacion}>
+            Reporte estadístico (PDF)
+          </ItemMenu>
+        </>) : null}
         {puedeCrudo ? (
           <>
             <ItemMenu onClick={() => crudo('csv')}>Datos a nivel participante (CSV)</ItemMenu>
@@ -375,7 +408,6 @@ function AnalisisDeMetrica({
   const esCorrelacion = agregacion === 'CORRELACION'
   const esDispersion = agregacion === 'DISPERSION_TEMPORAL'
   const { data: series = [], isFetching } = useAgregado(request, { enabled: !esCorrelacion && !esDispersion })
-  const serie = series[0]
 
   // Otras métricas numéricas del mismo alcance, para el eje Y de la correlación.
   const numericasY = useMemo(
@@ -463,12 +495,16 @@ function AnalisisDeMetrica({
           granularidad={request.granularidad ?? 'MES'}
           filtros={filtros}
         />
-      ) : isFetching && !serie ? (
+      ) : isFetching && series.length === 0 ? (
         <div className="flex items-center justify-center py-16">
           <Spinner className="h-6 w-6" />
         </div>
-      ) : serie ? (
-        <VistaSerie serie={serie} />
+      ) : series.length > 0 ? (
+        <div className={cn('grid gap-4', series.length > 1 ? 'grid-cols-1 xl:grid-cols-2' : 'grid-cols-1')}>
+          {series.map((s) => (
+            <VistaSerie key={s.metricaClave} serie={s} />
+          ))}
+        </div>
       ) : (
         <Card>
           <CardContent className="py-12 text-center text-[14px] text-muted-foreground">

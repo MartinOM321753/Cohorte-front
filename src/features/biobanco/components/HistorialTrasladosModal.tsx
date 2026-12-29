@@ -79,15 +79,15 @@ function entregaEstadoStyle(estado: EntregaMuestra['estado']) {
 }
 
 export function HistorialTrasladosModal({ open, onOpenChange, muestra }: HistorialTrasladosModalProps) {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const myInstitucionId = useAuthStore((s) => s.user?.institucion?.id)
 
   const [actionTrasladoId, setActionTrasladoId] = useState<number | null>(null)
   const [actionType, setActionType] = useState<'recepcion' | 'devolucion' | 'confirmar-devolucion' | null>(null)
   const [obsText, setObsText] = useState('')
 
-  const { data: historial = [], isLoading } = useGetTrasladosByMuestra(muestra?.id || 0)
-  const { data: entregas = [] } = useGetEntregasByMuestra(muestra?.id || 0, { enabled: open })
+  const { data: historial = [], isLoading } = useGetTrasladosByMuestra(muestra?.id ?? 0)
+  const { data: entregas = [] } = useGetEntregasByMuestra(muestra?.id ?? 0, { enabled: open })
   const confirmarRecepcionMutation = useConfirmarRecepcion()
   const iniciarDevolucionMutation  = useIniciarDevolucion()
   const confirmarDevolucionMutation = useConfirmarDevolucion()
@@ -114,12 +114,12 @@ export function HistorialTrasladosModal({ open, onOpenChange, muestra }: Histori
       } else if (actionType === 'devolucion') {
         await iniciarDevolucionMutation.mutateAsync({
           idTraslado: actionTrasladoId,
-          data: { uuidInicia: userUuid, observaciones: obsText || undefined },
+          data: { uuidInicia: userUuid, observaciones: obsText ?? undefined },
         })
       } else if (actionType === 'confirmar-devolucion') {
         await confirmarDevolucionMutation.mutateAsync({
           idTraslado: actionTrasladoId,
-          data: { uuidConfirma: userUuid, observaciones: obsText || undefined },
+          data: { uuidConfirma: userUuid, observaciones: obsText ?? undefined },
         })
       }
       resetAction()

@@ -208,7 +208,7 @@ export default function EnvioReportesPage() {
   useEffect(() => {
     let cancelled = false
     setLoadingSearch(true)
-    buscarPacientes({ q: debouncedSearch || undefined, incluirJerarquia: true })
+    buscarPacientes({ q: debouncedSearch ?? undefined, incluirJerarquia: true })
       .then((res) => {
         if (!cancelled) setResults('content' in res ? res.content : (res as any) ?? [])
       })

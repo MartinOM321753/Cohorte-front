@@ -343,7 +343,7 @@ export function DateTimePicker({
     // tiene el registro. Misma razón que en hourOptions.
     const conLaGuardada = (lista: string[]) => {
       if (!selectedTime || lista.includes(selectedTime)) return lista;
-      return [...lista, selectedTime].sort();
+      return [...lista, selectedTime].sort((a, b) => a.localeCompare(b));
     };
     if (!maxDateTime || !selectedDate) return conLaGuardada(allTimeOptions);
     const sameDay =
@@ -402,7 +402,7 @@ export function DateTimePicker({
     // ver que hora tiene el registro. Se anade para poder consultarla.
     if (selectedHourStr && !hours.includes(selectedHourStr)) {
       hours.push(selectedHourStr);
-      hours.sort();
+      hours.sort((a, b) => a.localeCompare(b));
     }
     return hours;
   }, [useDualSelect, minHour, maxHour, maxDateTime, selectedDate, selectedHourStr]);
@@ -424,7 +424,7 @@ export function DateTimePicker({
     for (let m = 0; m <= maxMin; m++) mins.push(pad2(m));
     if (selectedMinuteStr && !mins.includes(selectedMinuteStr)) {
       mins.push(selectedMinuteStr);
-      mins.sort();
+      mins.sort((a, b) => a.localeCompare(b));
     }
     return mins;
   }, [useDualSelect, maxDateTime, selectedDate, selectedHourStr, selectedMinuteStr]);
@@ -432,7 +432,7 @@ export function DateTimePicker({
   const setHour = (h: string) => {
     if (!h) return;   // "" espurio de Radix; dejaria la fecha como "...T:40"
     const base = selectedDate ?? new Date();
-    let min = selectedMinuteStr || "00";
+    let min = selectedMinuteStr ?? "00";
     if (maxDateTime) {
       if (
         base.getFullYear() === maxDateTime.getFullYear() &&

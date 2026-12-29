@@ -206,7 +206,7 @@ export function EdicionEstudioMuestraForm({ estudio, muestra, onSuccess, onCance
         idTipoEstudioMuestra: estudio.tipoEstudioMuestra.id,
         usuarioRealizaUUID: user.uuid,
         fechaEstudio: estudio.fechaEstudio,
-        observaciones: observaciones || undefined,
+        observaciones: observaciones ?? undefined,
         cantidadConsumida: consumo,
         unidadConsumida: muestra.unidad ?? '',
         resultados: buildPayload(),

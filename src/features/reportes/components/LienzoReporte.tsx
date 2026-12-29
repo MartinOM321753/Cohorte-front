@@ -34,6 +34,8 @@ interface Props {
   /** Ajustar a una cuadrícula invisible, en milímetros. 0 = libre. */
   ajusteMm: number
   mostrarGuias: boolean
+  /** Distancia entre líneas de la cuadrícula visible, en mm. 0 = oculta. */
+  cuadriculaMm: number
   /** `aditivo` llega con Ctrl o Shift: suma o quita de la selección. */
   onSeleccionar: (id: string | null, aditivo?: boolean) => void
   /** Selecciona varios elementos a la vez (marquesina). */
@@ -64,7 +66,7 @@ interface Props {
  * la hoja, que es justo lo que pasa al mover algo hasta el borde.</p>
  */
 export function LienzoReporte({
-  diseno, paginaIndex, seleccionados, escala, ajusteMm, mostrarGuias,
+  diseno, paginaIndex, seleccionados, escala, ajusteMm, mostrarGuias, cuadriculaMm,
   onSeleccionar, onSeleccionarVarios, onCambiarElemento, onMoverSeleccion, onAbrirContenido,
 }: Props) {
   const { anchoMm, altoMm } = medidasDe(diseno)
@@ -349,6 +351,15 @@ export function LienzoReporte({
         />
       )}
 
+      {cuadriculaMm > 0 && (
+        <CuadriculaVisible
+          anchoMm={anchoMm}
+          altoMm={altoMm}
+          pasoMm={cuadriculaMm}
+          escala={escala}
+        />
+      )}
+
       {mostrarGuias && (
         <>
           <GuiaMargenes margenes={diseno.margenes} escala={escala}
@@ -451,6 +462,44 @@ function GuiaBanda({ rotulo, escala, topMm, altoBandaMm }: {
         {rotulo}
       </span>
     </div>
+  )
+}
+
+/**
+ * Cuadrícula visible sobre la hoja.
+ *
+ * Se dibuja con un patrón SVG repetido como background-image: una sola celda
+ * escalada por el navegador, sin montar cientos de divs. Las líneas gruesas
+ * cada 10 mm dan la referencia visual de un centímetro; las finas marcan el
+ * paso elegido.
+ */
+function CuadriculaVisible({ anchoMm, altoMm, pasoMm, escala }: {
+  anchoMm: number; altoMm: number; pasoMm: number; escala: number
+}) {
+  const pasoPx = pasoMm * escala
+  const pasoGrueso = 10
+  const cadaCuantas = pasoMm > 0 ? Math.round(pasoGrueso / pasoMm) : 0
+
+  const svgFino = `<line x1="0" y1="${pasoPx}" x2="${pasoPx}" y2="${pasoPx}" stroke="%239db5c8" stroke-width="0.5" opacity="0.35"/><line x1="${pasoPx}" y1="0" x2="${pasoPx}" y2="${pasoPx}" stroke="%239db5c8" stroke-width="0.5" opacity="0.35"/>`
+  const tamGrueso = cadaCuantas > 0 ? cadaCuantas * pasoPx : 0
+  const svgGrueso = tamGrueso > 0
+    ? `<line x1="0" y1="${tamGrueso}" x2="${tamGrueso}" y2="${tamGrueso}" stroke="%236b8fa6" stroke-width="0.75" opacity="0.4"/><line x1="${tamGrueso}" y1="0" x2="${tamGrueso}" y2="${tamGrueso}" stroke="%236b8fa6" stroke-width="0.75" opacity="0.4"/>`
+    : ''
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-0"
+      style={{
+        backgroundImage: [
+          `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${pasoPx}' height='${pasoPx}'>${svgFino}</svg>")`,
+          ...(svgGrueso
+            ? [`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='${tamGrueso}' height='${tamGrueso}'>${svgGrueso}</svg>")`]
+            : []),
+        ].join(', '),
+        width: `${anchoMm * escala}px`,
+        height: `${altoMm * escala}px`,
+      }}
+    />
   )
 }
 

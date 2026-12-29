@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ArrowLeft, Copy, Download, FileText, Pencil, Plus, Star, ToggleLeft, ToggleRight, Trash2,
 } from 'lucide-react'
@@ -21,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { EditorPlantilla } from '../components/EditorPlantilla'
 import { ExportarDatosDialog } from '../components/ExportarDatosDialog'
 import { FormulasPanel } from '../components/FormulasPanel'
+import { GaleriaPlantillas } from '../components/GaleriaPlantillas'
 import {
   useCrearPlantilla, useDuplicarPlantilla, useEliminarPlantilla,
   useEstablecerPredeterminada, useGuardarPlantilla, usePlantillaReporte,
@@ -28,6 +30,7 @@ import {
 } from '../hooks/useReportes'
 import { TIPO_REPORTE_ROTULOS, type PlantillaReporte, type TipoReporte } from '../types.api'
 import { disenoVacio, type DisenoReporte } from '../types'
+import type { PlantillaPredefinida } from '../lib/plantillas'
 
 export default function ReportesPage() {
   // El diseñador es un taller: lienzo, panel de propiedades, capas y datos a la vez.
@@ -93,9 +96,13 @@ export default function ReportesPage() {
   if (editandoId != null) {
     const diseno = leerDiseno(enEdicion?.diseno)
 
-    return (
-      <div className="flex h-[calc(100vh-7rem)] flex-col gap-3">
-        <div className="flex items-center gap-3">
+    // El editor se monta como overlay a pantalla completa: cubre el sidebar y el
+    // header para que la hoja ocupe todo el espacio disponible. Es lo que pasa en
+    // cualquier herramienta de diseño al abrir un documento: el taller se queda
+    // solo en la ventana.
+    return createPortal(
+      <div className="fixed inset-0 z-50 flex flex-col bg-background">
+        <div className="flex shrink-0 items-center gap-3 border-b bg-background px-4 py-2">
           <Button type="button" variant="ghost" size="sm"
                   onClick={() => (hayCambios ? setDialogoSalir(true) : cerrarEditor())}>
             <ArrowLeft className="mr-1.5 h-4 w-4" strokeWidth={1.75} />
@@ -111,7 +118,7 @@ export default function ReportesPage() {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-hidden rounded-lg border bg-background">
+        <div className="min-h-0 flex-1 overflow-hidden">
           {enEdicion ? (
             <EditorPlantilla
               key={enEdicion.id}
@@ -153,7 +160,8 @@ export default function ReportesPage() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </div>
+      </div>,
+      document.body,
     )
   }
 
@@ -362,17 +370,26 @@ function DialogoNuevaPlantilla({ abierto, onCerrar, onCreada }: {
 }) {
   const [nombre, setNombre] = useState('')
   const [tipo, setTipo] = useState<TipoReporte>('ESTUDIO')
+  const [plantillaBase, setPlantillaBase] = useState<PlantillaPredefinida | null>(null)
   const crear = useCrearPlantilla()
+
+  function alSeleccionarPlantilla(p: PlantillaPredefinida | null) {
+    setPlantillaBase(p)
+    if (p) {
+      setTipo(p.tipoReporte)
+      if (!nombre.trim()) setNombre(p.nombre)
+    }
+  }
 
   function crearla() {
     if (!nombre.trim()) return
+    const diseno = plantillaBase ? plantillaBase.diseno() : disenoVacio()
     crear.mutate(
-      { nombre: nombre.trim(), tipoReporte: tipo, diseno: JSON.stringify(disenoVacio()) },
+      { nombre: nombre.trim(), tipoReporte: tipo, diseno: JSON.stringify(diseno) },
       {
         onSuccess: (creada) => {
           setNombre('')
-          // Se entra directo a diseñar: una plantilla recién creada está en
-          // blanco y no hay nada que hacer con ella desde el listado.
+          setPlantillaBase(null)
           onCreada(creada.id)
         },
       },
@@ -380,11 +397,18 @@ function DialogoNuevaPlantilla({ abierto, onCerrar, onCreada }: {
   }
 
   return (
-    <Dialog open={abierto} onOpenChange={(o) => !o && onCerrar()}>
-      <DialogContent className="@container sm:max-w-md">
-        <DialogHeader><DialogTitle>Nueva plantilla</DialogTitle></DialogHeader>
+    <Dialog open={abierto} onOpenChange={(o) => { if (!o) { onCerrar(); setPlantillaBase(null); setNombre('') } }}>
+      <DialogContent className="@container sm:max-w-3xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Nueva plantilla</DialogTitle>
+          <DialogDescription>
+            Elija un diseño base y personalícelo después en el editor.
+          </DialogDescription>
+        </DialogHeader>
 
-        <div className="space-y-3">
+        <GaleriaPlantillas onSeleccionar={alSeleccionarPlantilla} />
+
+        <div className="grid grid-cols-2 gap-3 pt-2">
           <div className="space-y-1">
             <Label className="text-[12px]">Nombre</Label>
             <Input className="h-9" value={nombre} placeholder="Formato institucional 2026"
@@ -400,12 +424,7 @@ function DialogoNuevaPlantilla({ abierto, onCerrar, onCreada }: {
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-[11px] text-muted-foreground">
-              Solo sirve para organizar el catálogo. Los datos se eligen dentro del
-              editor, y una misma hoja puede combinar varios estudios.
-            </p>
           </div>
-
         </div>
 
         <DialogFooter>

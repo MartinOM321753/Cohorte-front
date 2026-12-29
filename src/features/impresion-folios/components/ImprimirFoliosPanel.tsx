@@ -69,7 +69,7 @@ function generarSvgFolio(folio: string, tipo: TipoCodigo, escala: number): strin
       scale: escalaEfectiva,
       includetext: false,
       paddingwidth: lineal ? 6 : 2,
-      paddingheight: lineal ? 2 : 2,
+      paddingheight: 2,
       ...(lineal && { height: 5 }),
     })
     const aspect = lineal ? 'none' : 'xMidYMid meet'

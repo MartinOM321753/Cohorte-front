@@ -1,9 +1,15 @@
-import { AlertTriangle, FileWarning, HelpCircle } from 'lucide-react'
+import { useState } from 'react'
+import { AlertTriangle, Check, ChevronsUpDown, FileWarning, HelpCircle } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+} from '@/components/ui/command'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -55,11 +61,13 @@ interface Props {
   /** Lo que decía la celda cuando no se pudo interpretar. */
   valorCrudo?: string | null
   deshabilitado?: boolean
+  /** Fuerza que las opciones se pinten como combobox con buscador. */
+  usarSelector?: boolean
   onChange: (valor: string) => void
 }
 
 export function CampoPregunta({
-  variable, valor, marca, celdaOrigen, valorCrudo, deshabilitado, onChange,
+  variable, valor, marca, celdaOrigen, valorCrudo, deshabilitado, usarSelector, onChange,
 }: Props) {
   const ausencia = AUSENCIAS[marca]
   const sinDocumentar = !variable.documentada || !variable.pregunta
@@ -151,16 +159,18 @@ export function CampoPregunta({
         variable={variable}
         valor={valor}
         deshabilitado={deshabilitado}
+        usarSelector={usarSelector}
         onChange={onChange}
       />
     </div>
   )
 }
 
-function Control({ variable, valor, deshabilitado, onChange }: {
+function Control({ variable, valor, deshabilitado, usarSelector, onChange }: {
   variable: VariableCuestionario
   valor: string
   deshabilitado?: boolean
+  usarSelector?: boolean
   onChange: (valor: string) => void
 }) {
   switch (variable.tipo) {
@@ -203,12 +213,20 @@ function Control({ variable, valor, deshabilitado, onChange }: {
           />
         )
       }
+      if (usarSelector && variable.opciones.length > 0) {
+        return (
+          <SelectorConBusqueda
+            opciones={variable.opciones}
+            valor={valor}
+            deshabilitado={deshabilitado}
+            onChange={onChange}
+          />
+        )
+      }
       return (
         <RadioGroup
           value={valor}
           disabled={deshabilitado}
-          // Volver a pulsar la opción elegida la quita. Sin esto, una respuesta puesta
-          // por error en una pregunta no obligatoria no se puede deshacer.
           onValueChange={(v) => onChange(v === valor ? '' : v)}
           className="gap-2"
         >
@@ -288,6 +306,78 @@ function Control({ variable, valor, deshabilitado, onChange }: {
         />
       )
   }
+}
+
+function SelectorConBusqueda({ opciones, valor, deshabilitado, onChange }: {
+  opciones: Array<{ id: number; codigo: string; etiqueta: string; esEscape?: boolean }>
+  valor: string
+  deshabilitado?: boolean
+  onChange: (valor: string) => void
+}) {
+  const [abierto, setAbierto] = useState(false)
+  const seleccionada = opciones.find((o) => o.codigo === valor)
+
+  return (
+    <Popover open={abierto} onOpenChange={setAbierto}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-expanded={abierto}
+          disabled={deshabilitado}
+          className="w-full justify-between font-normal"
+        >
+          {seleccionada ? (
+            <span className="truncate">
+              <span className="mr-1.5 font-mono text-xs text-muted-foreground">
+                {seleccionada.codigo}
+              </span>
+              {seleccionada.etiqueta}
+            </span>
+          ) : valor ? (
+            <span className="truncate font-mono text-xs">{valor}</span>
+          ) : (
+            <span className="text-muted-foreground">Seleccione una opción…</span>
+          )}
+          <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+        <Command>
+          <CommandInput placeholder="Buscar opción…" />
+          <CommandList>
+            <CommandEmpty>Sin resultados.</CommandEmpty>
+            <CommandGroup>
+              {valor !== '' && (
+                <CommandItem
+                  value="\u0000quitar-seleccion"
+                  onSelect={() => { onChange(''); setAbierto(false) }}
+                  className="text-muted-foreground"
+                >
+                  <Check className={cn('mr-2 size-4', 'opacity-0')} />
+                  Quitar selección
+                </CommandItem>
+              )}
+              {opciones.map((o) => (
+                <CommandItem
+                  key={o.id}
+                  value={`${o.codigo} ${o.etiqueta}`}
+                  onSelect={() => {
+                    onChange(o.codigo === valor ? '' : o.codigo)
+                    setAbierto(false)
+                  }}
+                >
+                  <Check className={cn('mr-2 size-4', valor === o.codigo ? 'opacity-100' : 'opacity-0')} />
+                  <span className="mr-1.5 font-mono text-xs text-muted-foreground">{o.codigo}</span>
+                  {o.etiqueta}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  )
 }
 
 function rangoComoTexto(variable: VariableCuestionario): string | undefined {

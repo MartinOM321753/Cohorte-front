@@ -38,7 +38,7 @@ function DetailRow({ label, value, mono }: DetailRowProps) {
       <span
         className={`text-[13px] text-[var(--imss-ink-900)] ${mono ? 'font-mono text-[12px]' : ''}`}
       >
-        {value || '—'}
+        {value ?? '—'}
       </span>
     </div>
   )
@@ -121,13 +121,13 @@ export function PacienteDetailDrawer({
   onSchedule,
   onSomatometria,
 }: PacienteDetailDrawerProps) {
-  const userUuid = useAuthStore((s) => s.user?.uuid) || ''
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? ''
   const puedeEliminarDocs = useAuthStore((s) => s.hasPermiso('DOCUMENTOS_ELIMINAR'))
 
   if (!paciente) return null
 
   const nombreCompleto = getFullName(paciente.persona)
-  const uuid = paciente.uuid || ''
+  const uuid = paciente.uuid ?? ''
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

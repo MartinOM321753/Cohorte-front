@@ -60,7 +60,7 @@ export default function DocumentoViewPage() {
       if (status === 403) {
         setState({
           status: 'unauthorized',
-          reason: msg || 'No tiene permiso para acceder a este documento.',
+          reason: msg ?? 'No tiene permiso para acceder a este documento.',
         })
       } else if (status === 404) {
         setState({ status: 'error', message: 'No se encontró un documento con esta etiqueta.' })

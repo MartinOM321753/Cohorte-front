@@ -44,7 +44,7 @@ export function UnidadesPanel() {
       { nombre: trimmed },
       {
         onSuccess: () => { setOpenCreate(false); setCreateNombre('') },
-        onError: (err: any) => setCreateError(err?.response?.data?.message || 'Error al crear'),
+        onError: (err: any) => setCreateError(err?.response?.data?.message ?? 'Error al crear'),
       }
     )
   }
@@ -59,7 +59,7 @@ export function UnidadesPanel() {
       { id: editTarget.id, data: { nombre: trimmed } },
       {
         onSuccess: () => setEditTarget(null),
-        onError: (err: any) => setEditError(err?.response?.data?.message || 'Error al actualizar'),
+        onError: (err: any) => setEditError(err?.response?.data?.message ?? 'Error al actualizar'),
       }
     )
   }

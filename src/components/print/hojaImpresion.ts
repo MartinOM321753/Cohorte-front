@@ -128,8 +128,8 @@ export function resolverGeometria(config: ConfiguracionEtiquetaResponse): Geomet
   const cols = Math.max(1, config.etiquetasPorFila)
   const rows = Math.max(1, config.filasPorPagina)
 
-  const origenXMm = (config.ajusteXMm || 0) + config.margenPaginaIzquierdoMm
-  const origenYMm = (config.ajusteYMm || 0) + config.margenPaginaSuperiorMm
+  const origenXMm = (config.ajusteXMm ?? 0) + config.margenPaginaIzquierdoMm
+  const origenYMm = (config.ajusteYMm ?? 0) + config.margenPaginaSuperiorMm
 
   // Hasta dónde llega la última etiqueta de la hoja. Si se pasa del papel, la
   // cuadrícula está mal descrita y conviene decirlo antes de gastar una hoja.

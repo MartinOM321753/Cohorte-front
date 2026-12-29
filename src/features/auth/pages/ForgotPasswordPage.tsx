@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
       setSent(true);
     } catch (err: any) {
       const msg: string =
-        err?.response?.data?.message || err?.message || "";
+        err?.response?.data?.message ?? err?.message ?? "";
       if (
         err?.response?.status === 429 ||
         msg.toLowerCase().includes("hora")
@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
         );
       } else {
         setError("email", {
-          message: msg || "Error al enviar. Intente nuevamente.",
+          message: msg ?? "Error al enviar. Intente nuevamente.",
         });
       }
     } finally {

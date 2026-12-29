@@ -34,6 +34,7 @@ export const FEATURE_PERMISOS: Record<string, string[]> = {
   reportes:         ['REPORTES_ACCEDER'],
   envioReportes:    ['REPORTES_ENVIAR'],
   analisis:         ['ANALISIS_ACCEDER'],
+  whatsappBot:      ['CONFIGURACION_VER'],
 }
 
 export type FeatureKey = keyof typeof FEATURE_PERMISOS
@@ -81,12 +82,9 @@ const HOME_FALLBACK_CHAIN: Array<{ ruta: string; feature: FeatureKey }> = [
   { ruta: '/cuestionarios',       feature: 'cuestionarios' },
   { ruta: '/biobanco',            feature: 'biobanco' },
   { ruta: '/cobertura',           feature: 'cobertura' },
-  { ruta: '/catalogos',           feature: 'catalogos' },
   { ruta: '/usuarios',            feature: 'usuarios' },
   { ruta: '/instituciones',       feature: 'instituciones' },
   { ruta: '/permisos',            feature: 'permisos' },
-  { ruta: '/bitacora/accesos',    feature: 'bitacoraAccesos' },
-  { ruta: '/bitacora/acciones',   feature: 'bitacoraAcciones' },
   { ruta: '/configuracion',       feature: 'configuracion' },
 ]
 

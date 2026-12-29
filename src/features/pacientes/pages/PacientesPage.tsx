@@ -82,7 +82,7 @@ export default function PacientesPage() {
   const { data, isLoading } = useGetPacientesPaginados({
     page: pagination.pageIndex,
     size: pagination.pageSize,
-    buscar: debouncedSearch || undefined,
+    buscar: debouncedSearch ?? undefined,
     incluirJerarquia,
     soloActivos,
     seguimiento,
@@ -99,7 +99,7 @@ export default function PacientesPage() {
   const crearAccesoMutation = useCrearAccesoPaciente();
 
   const hasPermiso = useAuthStore((s) => s.hasPermiso);
-  const userUuid = useAuthStore((s) => s.user?.uuid) || '';
+  const userUuid = useAuthStore((s) => s.user?.uuid) ?? '';
   const puedeCrearPaciente = hasPermiso("PACIENTES_CREAR");
   const puedeImportarPacientes = hasPermiso("PACIENTES_IMPORTAR");
   const puedeCrearCita = hasPermiso("CITAS_CREAR");
@@ -413,7 +413,7 @@ export default function PacientesPage() {
           setPatientToSchedule(null);
           setIsCitaModalOpen(false);
         }}
-        initialPacienteUUID={patientToSchedule?.uuid || undefined}
+        initialPacienteUUID={patientToSchedule?.uuid ?? undefined}
       />
 
       {/* Modal somatometría */}

@@ -197,7 +197,7 @@ export function DocumentoList({
         setPrintDoc(null)
         setBrowserPrintData(data)
       } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || 'Error al obtener datos de etiqueta')
+        toast.error(err?.response?.data?.message ?? err?.message ?? 'Error al obtener datos de etiqueta')
       }
       return
     }
@@ -267,7 +267,7 @@ export function DocumentoList({
               {/* Info — takes all remaining space; text wraps on long names */}
               <div className="min-w-0 space-y-0.5">
                 <p className="text-sm font-medium leading-snug break-all">
-                  {doc.archivoSubido ? doc.nombreOriginal : (doc.descripcion || 'Etiqueta sin archivo')}
+                  {doc.archivoSubido ? doc.nombreOriginal : (doc.descripcion ?? 'Etiqueta sin archivo')}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   {!doc.archivoSubido && (

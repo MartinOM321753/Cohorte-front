@@ -7,6 +7,7 @@ import { LlenadoEstudioTab } from '../components/LlenadoEstudioTab'
 import { CapturaRapidaEstudiosTab } from '../components/CapturaRapidaEstudiosTab'
 import { TiposEstudioTab } from '../components/TiposEstudioTab'
 import { CargaMasivaTab } from '../components/CargaMasivaTab'
+import { CargaDexaTab } from '../components/CargaDexaTab'
 import { useAuthStore } from '@/stores/authStore'
 
 export default function EstudiosPage() {
@@ -21,6 +22,7 @@ export default function EstudiosPage() {
     if (puedeLlenado) t.push({ value: 'captura-rapida', label: 'Captura rápida' })
     if (puedeCatalogo) t.push({ value: 'catalogos', label: 'Cat. Estudios' })
     if (puedeCargaMasiva) t.push({ value: 'carga-masiva', label: 'Carga masiva' })
+    if (puedeCargaMasiva) t.push({ value: 'carga-dexa', label: 'DEXA' })
     return t
   }, [puedeLlenado, puedeCatalogo, puedeCargaMasiva])
 
@@ -69,6 +71,12 @@ export default function EstudiosPage() {
         {puedeCargaMasiva && (
           <TabsContent value="carga-masiva" className="space-y-4">
             <CargaMasivaTab />
+          </TabsContent>
+        )}
+
+        {puedeCargaMasiva && (
+          <TabsContent value="carga-dexa" className="space-y-4">
+            <CargaDexaTab />
           </TabsContent>
         )}
       </Tabs>

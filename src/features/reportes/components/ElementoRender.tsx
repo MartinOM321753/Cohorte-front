@@ -1,5 +1,5 @@
 import type {
-  ColumnaLista, Elemento, ElementoImagen, ElementoLista, ElementoTabla,
+  ColumnaLista, Elemento, ElementoGrafica, ElementoImagen, ElementoLista, ElementoTabla,
 } from '../types'
 import {
   anchosDe, COLUMNAS_LISTA, encuadreDeImagen, filasCuadradas, ladoDeIconoMm,
@@ -89,6 +89,9 @@ export function ElementoRender({ elemento, escala }: { elemento: Elemento; escal
 
     case 'lista':
       return <ListaRender elemento={elemento} escala={escala} />
+
+    case 'grafica':
+      return <GraficaRender elemento={elemento} escala={escala} />
   }
 }
 
@@ -324,5 +327,105 @@ function ImagenRender({ elemento, escala }: { elemento: ElementoImagen; escala: 
         }}
       />
     </div>
+  )
+}
+
+/** Datos de muestra para la vista previa de la gráfica en el editor. */
+const MUESTRA_GRAFICA = [
+  { nombre: 'Glucosa', valor: 92 },
+  { nombre: 'Colesterol', valor: 185 },
+  { nombre: 'Triglicéridos', valor: 150 },
+  { nombre: 'HDL', valor: 55 },
+  { nombre: 'LDL', valor: 110 },
+]
+
+function GraficaRender({ elemento, escala }: { elemento: ElementoGrafica; escala: number }) {
+  const ancho = elemento.anchoMm * escala
+  const alto = elemento.altoMm * escala
+  const color1 = elemento.colorPrimario ?? '#378ADD'
+  const color2 = elemento.colorSecundario ?? '#5DCAA5'
+  const conLeyenda = elemento.mostrarLeyenda !== false
+  const conEjes = elemento.mostrarEjes !== false
+  const tipo = elemento.tipoGrafica ?? 'barras'
+
+  if (tipo === 'pastel') {
+    return (
+      <div style={{ width: ancho, height: alto, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <svg viewBox="0 0 200 200" width={Math.min(ancho, alto) * 0.85} height={Math.min(ancho, alto) * 0.85}>
+          {MUESTRA_GRAFICA.map((d, i) => {
+            const total = MUESTRA_GRAFICA.reduce((s, m) => s + m.valor, 0)
+            const prevSum = MUESTRA_GRAFICA.slice(0, i).reduce((s, m) => s + m.valor, 0)
+            const startAngle = (prevSum / total) * 2 * Math.PI - Math.PI / 2
+            const endAngle = ((prevSum + d.valor) / total) * 2 * Math.PI - Math.PI / 2
+            const x1 = 100 + 80 * Math.cos(startAngle)
+            const y1 = 100 + 80 * Math.sin(startAngle)
+            const x2 = 100 + 80 * Math.cos(endAngle)
+            const y2 = 100 + 80 * Math.sin(endAngle)
+            const largeArc = d.valor / total > 0.5 ? 1 : 0
+            const colores = [color1, color2, '#EF9F27', '#7F77DD', '#D85A30']
+            return (
+              <path
+                key={d.nombre}
+                d={`M100,100 L${x1},${y1} A80,80 0 ${largeArc},1 ${x2},${y2} Z`}
+                fill={colores[i % colores.length]}
+                opacity={0.85}
+              />
+            )
+          })}
+        </svg>
+      </div>
+    )
+  }
+
+  const margen = { top: 10, right: 10, bottom: conEjes ? 30 : 10, left: conEjes ? 35 : 10 }
+  const areaAncho = ancho - margen.left - margen.right
+  const areaAlto = alto - margen.top - margen.bottom - (conLeyenda ? 16 : 0)
+  const maxVal = Math.max(...MUESTRA_GRAFICA.map((d) => d.valor))
+
+  if (tipo === 'lineas') {
+    const puntos = MUESTRA_GRAFICA.map((d, i) => ({
+      x: margen.left + (i / (MUESTRA_GRAFICA.length - 1)) * areaAncho,
+      y: margen.top + areaAlto - (d.valor / maxVal) * areaAlto,
+    }))
+    const linea = puntos.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ')
+
+    return (
+      <svg width={ancho} height={alto} style={{ overflow: 'visible' }}>
+        {conEjes && <line x1={margen.left} y1={margen.top} x2={margen.left} y2={margen.top + areaAlto} stroke="#ccc" strokeWidth={0.5 * escala} />}
+        {conEjes && <line x1={margen.left} y1={margen.top + areaAlto} x2={margen.left + areaAncho} y2={margen.top + areaAlto} stroke="#ccc" strokeWidth={0.5 * escala} />}
+        <path d={linea} fill="none" stroke={color1} strokeWidth={1.5 * escala} strokeLinejoin="round" />
+        {puntos.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={2.5 * escala} fill={color1} />)}
+        {conEjes && MUESTRA_GRAFICA.map((d, i) => (
+          <text key={d.nombre} x={puntos[i].x} y={margen.top + areaAlto + 12 * escala} textAnchor="middle" fontSize={7 * escala} fill="#666">{d.nombre}</text>
+        ))}
+      </svg>
+    )
+  }
+
+  // Barras (default)
+  const barAncho = areaAncho / MUESTRA_GRAFICA.length * 0.7
+  const gap = areaAncho / MUESTRA_GRAFICA.length * 0.3
+
+  return (
+    <svg width={ancho} height={alto} style={{ overflow: 'visible' }}>
+      {conEjes && <line x1={margen.left} y1={margen.top} x2={margen.left} y2={margen.top + areaAlto} stroke="#ccc" strokeWidth={0.5 * escala} />}
+      {conEjes && <line x1={margen.left} y1={margen.top + areaAlto} x2={margen.left + areaAncho} y2={margen.top + areaAlto} stroke="#ccc" strokeWidth={0.5 * escala} />}
+      {MUESTRA_GRAFICA.map((d, i) => {
+        const barAlto = (d.valor / maxVal) * areaAlto
+        const x = margen.left + i * (barAncho + gap) + gap / 2
+        const y = margen.top + areaAlto - barAlto
+        return (
+          <g key={d.nombre}>
+            <rect x={x} y={y} width={barAncho} height={barAlto} fill={i % 2 === 0 ? color1 : color2} rx={2 * escala} opacity={0.85} />
+            {conEjes && <text x={x + barAncho / 2} y={margen.top + areaAlto + 12 * escala} textAnchor="middle" fontSize={7 * escala} fill="#666">{d.nombre}</text>}
+          </g>
+        )
+      })}
+      {conLeyenda && (
+        <text x={ancho / 2} y={alto - 2 * escala} textAnchor="middle" fontSize={7 * escala} fill="#999">
+          Datos de muestra — se reemplazan al imprimir
+        </text>
+      )}
+    </svg>
   )
 }

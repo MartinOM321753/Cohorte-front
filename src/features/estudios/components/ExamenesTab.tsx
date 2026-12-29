@@ -124,8 +124,8 @@ export function ExamenesTab() {
   const onSubmit = (data: ExamenFormData) => {
     const payload: ExamenRequestDTO = {
       nombreExamen: data.nombreExamen.trim(),
-      descripcion: data.descripcion?.trim() || undefined,
-      unidad: data.unidad?.trim() || undefined,
+      descripcion: data.descripcion?.trim() ?? undefined,
+      unidad: data.unidad?.trim() ?? undefined,
       valorMinMujeres: data.valorMinMujeres,
       valorMaxMujeres: data.valorMaxMujeres,
       valorMinHombres: data.valorMinHombres,
@@ -150,8 +150,12 @@ export function ExamenesTab() {
     }
   }
 
-  const formatRange = (min?: number, max?: number) =>
-    min != null && max != null ? `${min} – ${max}` : '—'
+  const formatRange = (min?: number, max?: number) => {
+    if (min != null && max != null) return `${min} – ${max}`
+    if (min != null) return `≥ ${min}`
+    if (max != null) return `≤ ${max}`
+    return '—'
+  }
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -168,7 +172,7 @@ export function ExamenesTab() {
             </div>
           </div>
           <Badge variant="secondary" className="font-mono">
-            {(examenes || []).length}
+            {(examenes ?? []).length}
           </Badge>
         </div>
 
@@ -195,14 +199,14 @@ export function ExamenesTab() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(examenes || []).map((ex) => (
+                {(examenes ?? []).map((ex) => (
                   <TableRow
                     key={ex.id}
                     className={editingId === ex.id ? 'bg-muted/50' : undefined}
                   >
                     <TableCell className="font-medium">{ex.nombreExamen}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {ex.unidad || '—'}
+                      {ex.unidad ?? '—'}
                     </TableCell>
                     <TableCell className="text-center font-mono text-xs">
                       {formatRange(ex.valorMinMujeres, ex.valorMaxMujeres)}
@@ -262,7 +266,7 @@ export function ExamenesTab() {
                     </TableCell>
                   </TableRow>
                 ))}
-                {(examenes || []).length === 0 && (
+                {(examenes ?? []).length === 0 && (
                   <TableRow>
                     <TableCell
                       colSpan={5}

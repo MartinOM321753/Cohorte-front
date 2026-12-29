@@ -43,7 +43,7 @@ export function useCreateExamen() {
       toast.success('Examen creado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al crear el examen')
+      toast.error(error.response?.data?.message ?? 'Error al crear el examen')
     },
   })
 }
@@ -57,7 +57,7 @@ export function useUpdateExamen() {
       toast.success('Examen actualizado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el examen')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar el examen')
     },
   })
 }
@@ -71,7 +71,7 @@ export function useDeleteExamen() {
       toast.success('Examen eliminado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar examen')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar examen')
     },
   })
 }
@@ -89,7 +89,7 @@ export function useSaveResultadoExamen() {
       toast.success('Resultado registrado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al registrar resultado')
+      toast.error(error.response?.data?.message ?? 'Error al registrar resultado')
     },
   })
 }
@@ -104,7 +104,7 @@ export function useUpdateResultadoExamen() {
       toast.success('Resultado actualizado exitosamente')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar resultado')
+      toast.error(error.response?.data?.message ?? 'Error al actualizar resultado')
     },
   })
 }
@@ -118,7 +118,7 @@ export function useDeleteResultadoExamen() {
       toast.success('Resultado eliminado')
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar resultado')
+      toast.error(error.response?.data?.message ?? 'Error al eliminar resultado')
     },
   })
 }

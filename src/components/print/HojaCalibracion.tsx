@@ -275,8 +275,8 @@ export function calcularCalibracion(
   const vacio: ResultadoCalibracion = {
     pasoVerticalMm: geo.pasoVerticalMm,
     pasoHorizontalMm: geo.pasoHorizontalMm,
-    ajusteYMm: config.ajusteYMm || 0,
-    ajusteXMm: config.ajusteXMm || 0,
+    ajusteYMm: config.ajusteYMm ?? 0,
+    ajusteXMm: config.ajusteXMm ?? 0,
     escalaVertical: 1,
     escalaHorizontal: 1,
     valido: false,

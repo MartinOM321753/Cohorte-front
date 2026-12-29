@@ -36,7 +36,7 @@ export function useCreateConfiguracionHorario() {
       toast.success('Configuración de horario creada')
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Error al crear configuración de horario')
+      toast.error(err?.response?.data?.message ?? 'Error al crear configuración de horario')
     },
   })
 }
@@ -51,7 +51,7 @@ export function useUpdateConfiguracionHorario() {
       toast.success('Configuración de horario actualizada')
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Error al actualizar')
+      toast.error(err?.response?.data?.message ?? 'Error al actualizar')
     },
   })
 }
@@ -65,7 +65,7 @@ export function useActivarConfiguracionHorario() {
       toast.success('Configuración de horario activada')
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Error al activar')
+      toast.error(err?.response?.data?.message ?? 'Error al activar')
     },
   })
 }
@@ -79,7 +79,7 @@ export function useDeleteConfiguracionHorario() {
       toast.success('Configuración de horario eliminada')
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || 'Error al eliminar')
+      toast.error(err?.response?.data?.message ?? 'Error al eliminar')
     },
   })
 }
