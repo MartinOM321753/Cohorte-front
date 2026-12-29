@@ -35,6 +35,7 @@ import { UnidadSelect } from '@/components/forms/UnidadSelect'
 import { Switch } from '@/components/ui/switch'
 import { PlanAlicuotasPanel } from './PlanAlicuotasPanel'
 import { etiquetaPosicionCaja } from '../lib/posicionCaja'
+import { useGetFaseActiva } from '@/features/fases/hooks/useFases'
 
 const muestraSchema = z.object({
   valor: z.number().min(0, 'El valor debe ser positivo'),
@@ -63,6 +64,8 @@ export function MuestraFormModal({ open, onOpenChange, muestra }: MuestraFormMod
   const isEditing = !!muestra
   const [showPosicionModal, setShowPosicionModal] = useState(false)
   const [posicionLabel, setPosicionLabel] = useState<string>('')
+  const { data: faseActiva } = useGetFaseActiva()
+  const codigoFase = faseActiva?.codigo ?? 'F4'
 
   // Stream C — TipoMuestra / TuboMuestra selection
   const [selectedTipoId, setSelectedTipoId] = useState<number | null>(null)
@@ -331,7 +334,7 @@ export function MuestraFormModal({ open, onOpenChange, muestra }: MuestraFormMod
             {!isEditing && (
               <div className="flex items-start gap-2 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 px-3 py-2 text-xs text-blue-700 dark:text-blue-300">
                 <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                <span>La etiqueta se genera automáticamente con el formato <strong>{'{prefijo}/{folio}/F4'}</strong> según el tubo seleccionado y el participante.</span>
+                <span>La etiqueta se genera automáticamente con el formato <strong>{`{prefijo}/{folio}/${codigoFase}`}</strong> según el tubo seleccionado y el participante.</span>
               </div>
             )}
 

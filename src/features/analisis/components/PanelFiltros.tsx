@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   BarChart3,
   Building2,
+  CalendarClock,
   CalendarIcon,
   CalendarRange,
   ChevronDown,
@@ -36,6 +37,7 @@ import type {
   InstitucionAlcance,
   TipoMetrica,
 } from '../types/analisis.types'
+import { FaseMultiFilter } from '@/features/fases/components/FaseMultiFilter'
 
 const AGREGACIONES_NUM: { v: Agregacion; label: string; icon: typeof Table2 }[] = [
   { v: 'RESUMEN', label: 'Resumen', icon: Table2 },
@@ -275,11 +277,26 @@ export function PanelFiltros({
           <Chip activo={dimensiones.includes('rango_edad')} onClick={() => toggleDim('rango_edad')}>
             <Hash className="h-3 w-3" /> Edad
           </Chip>
+          <Chip activo={dimensiones.includes('fase')} onClick={() => toggleDim('fase')}>
+            <CalendarClock className="h-3 w-3" /> Fase
+          </Chip>
           {instituciones.length > 1 ? (
             <Chip activo={dimensiones.includes('institucion')} onClick={() => toggleDim('institucion')}>
               <Building2 className="h-3 w-3" /> Institución
             </Chip>
           ) : null}
+        </Grupo>
+
+        {/* Fases (filtro) */}
+        <Grupo icon={CalendarClock} label="Fases">
+          <FaseMultiFilter
+            value={filtros.idsFase ?? []}
+            onChange={(ids) =>
+              setFiltros({ ...filtros, idsFase: ids.length > 0 ? ids : undefined })
+            }
+            emptyLabel="Todas"
+            className="w-full"
+          />
         </Grupo>
 
         {/* Sexo (filtro) */}

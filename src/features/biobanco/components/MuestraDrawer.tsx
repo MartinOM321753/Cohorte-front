@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { cn, formatDate } from '@/lib/utils'
 import { etiquetaPosicionCaja } from '../lib/posicionCaja'
+import { FaseBadge } from '@/features/fases/components/FaseBadge'
 import type { MuestraDetalleDTO } from '@/types/api'
 
 type EstadoActivo = 'ENVIADA' | 'RECIBIDA' | 'EN_DEVOLUCION'
@@ -128,7 +129,10 @@ export function MuestraDrawer({ muestra, onClose, trasladoInfo, actions, numAlic
 
         {/* Status bar */}
         <div className="flex items-center justify-between px-6 py-2.5 bg-muted/50 border-b">
-          <Badge variant="outline" className={cn('text-xs', badge.cls)}>{badge.label}</Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className={cn('text-xs', badge.cls)}>{badge.label}</Badge>
+            <FaseBadge fase={muestra.fase} title="Fase en la que se recolectó la muestra" />
+          </div>
           {agotada && (
             <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
               <BatteryLow className="h-3 w-3" /> Consumida

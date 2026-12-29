@@ -1,0 +1,5 @@
+export * from './api/fases.api'
+export * from './hooks/useFases'
+export * from './components'
+export * from './types/fase.types'
+export * from './schemas/fase.schema'

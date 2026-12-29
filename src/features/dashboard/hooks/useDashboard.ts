@@ -85,14 +85,30 @@ export interface ExamenResultGlobalPoint {
 
 // ── Hooks ─────────────────────────────────────────────────────────────────────
 
-interface HookOpts { enabled?: boolean }
+interface HookOpts {
+  enabled?: boolean
+  /**
+   * IDs de fase a incluir. Omitido o vacío = backend usa la fase activa
+   * como default en los endpoints que no agregan por fase, y todas las
+   * fases en los que sí (series globales longitudinales).
+   */
+  idsFase?: number[]
+}
+
+function faseParams(idsFase?: number[]): Record<string, unknown> | undefined {
+  if (!idsFase || idsFase.length === 0) return undefined
+  return { idsFase: idsFase.join(',') }
+}
 
 /** Estadísticas numéricas del mes en curso para el dashboard. */
 export function useDashboardStats(opts?: HookOpts) {
+  const idsFase = opts?.idsFase
   return useQuery<DashboardStats>({
-    queryKey: ['dashboard-stats'],
+    queryKey: ['dashboard-stats', idsFase ?? []],
     queryFn: async () => {
-      const res = await api.get<ApiResponse<DashboardStats>>('/dashboard/stats')
+      const res = await api.get<ApiResponse<DashboardStats>>('/dashboard/stats', {
+        params: faseParams(idsFase),
+      })
       return res.data.data
     },
     staleTime: 60_000,
@@ -115,10 +131,13 @@ export function useAgendaHoy(opts?: HookOpts) {
 
 /** Datos de somatometría global para gráficas de tendencia. */
 export function useSomatometriaGlobal(opts?: HookOpts) {
+  const idsFase = opts?.idsFase
   return useQuery<SomatometriaGlobalPoint[]>({
-    queryKey: ['dashboard-somatometria-global'],
+    queryKey: ['dashboard-somatometria-global', idsFase ?? []],
     queryFn: async () => {
-      const res = await api.get<ApiResponse<SomatometriaGlobalPoint[]>>('/dashboard/somatometria-global')
+      const res = await api.get<ApiResponse<SomatometriaGlobalPoint[]>>('/dashboard/somatometria-global', {
+        params: faseParams(idsFase),
+      })
       return res.data.data ?? []
     },
     staleTime: 5 * 60_000,
@@ -128,10 +147,13 @@ export function useSomatometriaGlobal(opts?: HookOpts) {
 
 /** Datos de resultados de exámenes globales para gráficas. */
 export function useExamenesGlobal(opts?: HookOpts) {
+  const idsFase = opts?.idsFase
   return useQuery<ExamenResultGlobalPoint[]>({
-    queryKey: ['dashboard-examenes-global'],
+    queryKey: ['dashboard-examenes-global', idsFase ?? []],
     queryFn: async () => {
-      const res = await api.get<ApiResponse<ExamenResultGlobalPoint[]>>('/dashboard/examenes-global')
+      const res = await api.get<ApiResponse<ExamenResultGlobalPoint[]>>('/dashboard/examenes-global', {
+        params: faseParams(idsFase),
+      })
       return res.data.data ?? []
     },
     staleTime: 5 * 60_000,
@@ -141,10 +163,13 @@ export function useExamenesGlobal(opts?: HookOpts) {
 
 /** Calidad de resultados: en rango / fuera de rango / sin referencia. */
 export function useExamenesCalidad(opts?: HookOpts) {
+  const idsFase = opts?.idsFase
   return useQuery<ExamenesCalidadDTO>({
-    queryKey: ['dashboard-examenes-calidad'],
+    queryKey: ['dashboard-examenes-calidad', idsFase ?? []],
     queryFn: async () => {
-      const res = await api.get<ApiResponse<ExamenesCalidadDTO>>('/dashboard/examenes-calidad')
+      const res = await api.get<ApiResponse<ExamenesCalidadDTO>>('/dashboard/examenes-calidad', {
+        params: faseParams(idsFase),
+      })
       return res.data.data
     },
     staleTime: 5 * 60_000,
@@ -154,10 +179,13 @@ export function useExamenesCalidad(opts?: HookOpts) {
 
 /** Ocupación de refrigeradores del biobanco, ordenados por % DESC. */
 export function useBiobancoOcupacion(opts?: HookOpts) {
+  const idsFase = opts?.idsFase
   return useQuery<RefrigeradorOcupacionDTO[]>({
-    queryKey: ['dashboard-biobanco-ocupacion'],
+    queryKey: ['dashboard-biobanco-ocupacion', idsFase ?? []],
     queryFn: async () => {
-      const res = await api.get<ApiResponse<RefrigeradorOcupacionDTO[]>>('/dashboard/biobanco-ocupacion')
+      const res = await api.get<ApiResponse<RefrigeradorOcupacionDTO[]>>('/dashboard/biobanco-ocupacion', {
+        params: faseParams(idsFase),
+      })
       return res.data.data ?? []
     },
     staleTime: 2 * 60_000,
@@ -167,10 +195,13 @@ export function useBiobancoOcupacion(opts?: HookOpts) {
 
 /** Ocupación de cajas criogénicas del biobanco, ordenadas por % DESC. */
 export function useBiobancoOcupacionCajas(opts?: HookOpts) {
+  const idsFase = opts?.idsFase
   return useQuery<CajaOcupacionDTO[]>({
-    queryKey: ['dashboard-biobanco-cajas'],
+    queryKey: ['dashboard-biobanco-cajas', idsFase ?? []],
     queryFn: async () => {
-      const res = await api.get<ApiResponse<CajaOcupacionDTO[]>>('/dashboard/biobanco-cajas')
+      const res = await api.get<ApiResponse<CajaOcupacionDTO[]>>('/dashboard/biobanco-cajas', {
+        params: faseParams(idsFase),
+      })
       return res.data.data ?? []
     },
     staleTime: 2 * 60_000,

@@ -88,6 +88,7 @@ export function useGetPacientesPaginados(params: {
   soloActivos?: boolean
   seguimiento?: boolean
   idInstitucionFiltro?: number
+  idFase?: number[]
 }) {
   return useQuery({
     queryKey: ['pacientes', 'paginado', params],

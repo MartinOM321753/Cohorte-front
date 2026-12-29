@@ -239,8 +239,8 @@ function useSomaMonthlyAverages(data: SomatometriaGlobalPoint[]) {
 
 type SomaTab = 'imc' | 'peso' | 'presion'
 
-export function SomatometriaGlobalCharts() {
-  const { data = [], isLoading } = useSomatometriaGlobal()
+export function SomatometriaGlobalCharts({ idsFase }: { idsFase?: number[] } = {}) {
+  const { data = [], isLoading } = useSomatometriaGlobal({ idsFase })
   const agg     = useSomaMonthlyAverages(data)
   const colors  = useChartColors()
   const hasData = data.length > 0
@@ -402,8 +402,8 @@ function useExamenesAgregados(data: ExamenResultGlobalPoint[]): ExamenAgregado[]
   }, [data])
 }
 
-export function ExamenesGlobalCharts() {
-  const { data = [], isLoading } = useExamenesGlobal()
+export function ExamenesGlobalCharts({ idsFase }: { idsFase?: number[] } = {}) {
+  const { data = [], isLoading } = useExamenesGlobal({ idsFase })
   const agregados = useExamenesAgregados(data)
   const colors = useChartColors()
   const EXAM_COLORS = [colors.line, colors.line2, colors.line3, colors.line4, colors.muted]

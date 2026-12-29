@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { CitaIlamyEventForm } from "@/features/citas/components/CitaIlamyEventForm";
 import { CalendarDays, FlaskConical, Stethoscope } from "lucide-react";
 import { useAuthStore } from "@/stores/authStore";
+import { FaseMultiFilter } from "@/features/fases/components/FaseMultiFilter";
 
 import {
   useDashboardStats,
@@ -33,11 +34,14 @@ export default function DashboardPage() {
   const puedeBiobanco = hasPermiso("DASHBOARD_BIOBANCO_VER");
   const puedeAgenda = hasPermiso("DASHBOARD_AGENDA_VER");
 
-  const { data: stats, isLoading: stL } = useDashboardStats({ enabled: puedeKPI });
+  const [faseFilter, setFaseFilter] = useState<number[]>([]);
+  const faseOpts = faseFilter.length > 0 ? { idsFase: faseFilter } : {};
+
+  const { data: stats, isLoading: stL } = useDashboardStats({ enabled: puedeKPI, ...faseOpts });
   const { data: agenda = [], isLoading: agL } = useAgendaHoy({ enabled: puedeAgenda });
-  const { data: calidad } = useExamenesCalidad({ enabled: puedeExamenes });
-  const { data: biobanco = [] } = useBiobancoOcupacion({ enabled: puedeBiobanco });
-  const { data: cajas = [] } = useBiobancoOcupacionCajas({ enabled: puedeBiobanco });
+  const { data: calidad } = useExamenesCalidad({ enabled: puedeExamenes, ...faseOpts });
+  const { data: biobanco = [] } = useBiobancoOcupacion({ enabled: puedeBiobanco, ...faseOpts });
+  const { data: cajas = [] } = useBiobancoOcupacionCajas({ enabled: puedeBiobanco, ...faseOpts });
 
   const [editingCitaUuid, setEditingCitaUuid] = useState<string | null>(null);
   const editingCitaEvent = useMemo(() => {
@@ -76,7 +80,16 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Panel general" />
+      <PageHeader
+        title="Panel general"
+        actions={
+          <FaseMultiFilter
+            value={faseFilter}
+            onChange={setFaseFilter}
+            emptyLabel="Fase activa"
+          />
+        }
+      />
 
       {puedeKPI && (
         <>
@@ -116,11 +129,13 @@ export default function DashboardPage() {
 
       <div className={`grid gap-4 lg:gap-5 items-start ${showSideAgenda ? 'lg:grid-cols-[1fr_300px]' : 'lg:grid-cols-1'}`}>
         <div className="flex flex-col gap-5">
-          {puedeSomatometria && <SomatometriaGlobalCharts />}
+          {puedeSomatometria && (
+            <SomatometriaGlobalCharts idsFase={faseFilter.length > 0 ? faseFilter : undefined} />
+          )}
 
           {puedeExamenes && (
             <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
-              <ExamenesGlobalCharts />
+              <ExamenesGlobalCharts idsFase={faseFilter.length > 0 ? faseFilter : undefined} />
               <ExamenesCalidadDonut data={calidad} />
             </div>
           )}

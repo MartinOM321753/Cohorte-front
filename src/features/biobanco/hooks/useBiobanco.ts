@@ -386,6 +386,8 @@ export interface CriteriosListadoMuestras {
   sexo: string
   folioDesde: string
   folioHasta: string
+  /** IDs de fase. Vacío = todas. */
+  idsFase: number[]
 }
 
 /** La frontera de una página: de dónde parte y hacia dónde. */
@@ -456,6 +458,8 @@ export interface CriteriosResumen {
   sexo: string
   folioDesde: string
   folioHasta: string
+  /** IDs de fase. Vacío = todas. */
+  idsFase: number[]
 }
 
 export function useResumenProcedimientos(criterios: CriteriosResumen) {

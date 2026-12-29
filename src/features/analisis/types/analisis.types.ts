@@ -43,7 +43,7 @@ export type Agregacion =
   | 'MAPA_CALOR'
   | 'CORRELACION'
   | 'DISPERSION_TEMPORAL'
-export type Dimension = 'institucion' | 'sexo' | 'rango_edad'
+export type Dimension = 'institucion' | 'sexo' | 'rango_edad' | 'fase'
 export type Granularidad = 'MES' | 'TRIMESTRE' | 'ANIO'
 
 export interface InstitucionAlcance {
@@ -82,6 +82,11 @@ export interface FiltrosAnalisis {
   valorMin?: number | null
   valorMax?: number | null
   bins?: number | null
+  /**
+   * IDs de fase a incluir. Vacío/omitido = todas las fases visibles.
+   * Al agregar `fase` como dimensión, cada fase aparece como su propia serie.
+   */
+  idsFase?: number[]
 }
 
 export interface AgregadoRequest {

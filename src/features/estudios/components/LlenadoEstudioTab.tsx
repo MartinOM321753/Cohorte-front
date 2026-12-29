@@ -56,6 +56,7 @@ import {
 import { cn } from '@/lib/utils'
 import { emparejarParametro } from '@/features/estudios/lib/emparejarParametro'
 import { parametrosDelFormulario } from '@/features/estudios/lib/parametrosDelFormulario'
+import { FaseBadge } from '@/features/fases/components/FaseBadge'
 
 // ──────────────────────────────────────────────────────────
 // Local types
@@ -612,6 +613,7 @@ export function LlenadoEstudioTab() {
                 <TableRow>
                   <TableHead>Fecha</TableHead>
                   <TableHead>Tipo de estudio</TableHead>
+                  <TableHead className="w-20">Fase</TableHead>
                   <TableHead>Médico</TableHead>
                   <TableHead className="w-16 text-right">Acciones</TableHead>
                 </TableRow>
@@ -626,6 +628,9 @@ export function LlenadoEstudioTab() {
                       {formatFechaDisplay(String(e.fechaEstudio))}
                     </TableCell>
                     <TableCell className="text-sm">{e.tipoEstudio}</TableCell>
+                    <TableCell>
+                      <FaseBadge fase={e.fase} />
+                    </TableCell>
                     <TableCell className="truncate text-xs text-muted-foreground max-w-[120px]">
                       {e.usuarioRealiza}
                     </TableCell>

@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { AlertCircle, Camera, Keyboard, ScanLine } from 'lucide-react'
+import { useGetFaseActiva } from '@/features/fases/hooks/useFases'
 
 interface Props {
   open: boolean
@@ -46,6 +47,8 @@ export function EscanearEtiquetaModal({
   errorBusqueda,
   buscando,
 }: Props) {
+  const { data: faseActiva } = useGetFaseActiva()
+  const codigoFase = faseActiva?.codigo ?? 'F4'
   /**
    * El <video> como estado y no como ref, a propósito.
    *
@@ -262,7 +265,7 @@ export function EscanearEtiquetaModal({
               value={manual}
               onChange={(e) => setManual(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); enviarManual() } }}
-              placeholder="Ej. C1/001103/F4"
+              placeholder={`Ej. C1/001103/${codigoFase}`}
               className="h-9 font-mono text-[13px]"
             />
             <Button type="button" onClick={enviarManual} disabled={!manual.trim() || buscando}>
