@@ -66,7 +66,7 @@ function ChatList({
   return (
     <div className="overflow-y-auto h-full">
       {chats.map((c) => {
-        const displayName = c.name || c.jid.split('@')[0]
+        const displayName = c.systemName || c.name || c.phone || c.jid.split('@')[0]
         return (
           <button
             key={c.jid}
@@ -80,7 +80,16 @@ function ChatList({
             <UserAvatar name={displayName} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-sm truncate">{displayName}</span>
+                <div className="min-w-0">
+                  <span className="font-medium text-sm truncate block">{displayName}</span>
+                  <span className="text-[11px] text-muted-foreground truncate block">
+                    {c.phone}
+                    {c.folio && <span className="ml-1.5 text-emerald-600">#{c.folio}</span>}
+                    {c.systemName && c.name && c.name !== c.systemName && (
+                      <span className="ml-1.5 italic">({c.name})</span>
+                    )}
+                  </span>
+                </div>
                 <span className={`text-[11px] shrink-0 ${c.unread > 0 ? 'text-emerald-600 font-medium' : 'text-muted-foreground'}`}>
                   {formatTime(c.lastTimestamp)}
                 </span>
@@ -356,15 +365,22 @@ export default function WhatsAppBotPage() {
                 {/* Chat header */}
                 <div className="flex items-center justify-between px-4 py-2.5 border-b bg-muted/30">
                   <div className="flex items-center gap-3">
-                    <UserAvatar name={selectedChat?.name || selectedJid.split('@')[0]} />
+                    <UserAvatar name={selectedChat?.systemName || selectedChat?.name || selectedJid.split('@')[0]} />
                     <div>
                       <p className="font-medium text-sm">
-                        {selectedChat?.name || selectedJid.split('@')[0]}
+                        {selectedChat?.systemName || selectedChat?.name || selectedChat?.phone || selectedJid.split('@')[0]}
+                        {selectedChat?.folio && (
+                          <span className="text-emerald-600 font-normal text-xs ml-2">#{selectedChat.folio}</span>
+                        )}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        {selectedChat?.state === 'HUMAN_TAKEOVER'
+                        {selectedChat?.phone}
+                        {selectedChat?.systemName && selectedChat?.name && selectedChat.name !== selectedChat.systemName && (
+                          <span className="ml-1.5">· WA: {selectedChat.name}</span>
+                        )}
+                        <span className="ml-1.5">· {selectedChat?.state === 'HUMAN_TAKEOVER'
                           ? 'Atendido por operador'
-                          : 'Atendido por bot'}
+                          : 'Atendido por bot'}</span>
                       </p>
                     </div>
                   </div>
