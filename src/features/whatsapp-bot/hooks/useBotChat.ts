@@ -4,7 +4,10 @@ const BOT_BASE = import.meta.env.VITE_BOT_URL || '/bot-api'
 
 export interface ChatSummary {
   jid: string
+  phone: string
   name: string
+  systemName?: string
+  folio?: string
   lastMessage: string
   lastTimestamp: number
   unread: number
